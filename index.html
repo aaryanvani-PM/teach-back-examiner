@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .class-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px dashed #cfd6c2;background:#fff}
 .avatar{width:48px;height:48px;border-radius:50%;background:var(--board);color:var(--yellow);display:grid;place-items:center;font-family:Gaegu,cursive;font-size:1.5rem;flex:none}
 .class-head b{font-size:1.05rem}.class-head small{display:block;color:#5a6b55}
-.stars{margin-left:auto;font-size:1.15rem;letter-spacing:2px;color:#d99a06;white-space:nowrap}
+.stars{margin-left:auto;font-size:1.15rem;letter-spacing:2px;color:#8a5f00;white-space:nowrap}
 .progress{height:10px;background:#e8e4d2}.progress i{display:block;height:100%;background:var(--yellow);width:0;transition:width .3s}
 .chat{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:300px;background:repeating-linear-gradient(transparent,transparent 31px,rgba(70,110,180,.10) 32px)}
 .bubble{max-width:82%;padding:12px 16px;border-radius:16px;font-size:1.05rem;animation:pop .22s ease-out}
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .chip.picked-trap{background:#fde3df;border-color:var(--red)}
 .chip.picked-partial{background:#fff3cf;border-color:#d99a06}
 .chip:disabled{opacity:.85;cursor:default}
-.next{align-self:flex-start;background:var(--yellow);color:#3a2c00;border:0;border-radius:999px;padding:13px 24px;font:inherit;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.25);margin:0 18px 18px}
+.next{min-height:48px;align-self:flex-start;background:var(--yellow);color:#3a2c00;border:0;border-radius:999px;padding:13px 24px;font:inherit;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.25);margin:0 18px 18px}
 .typing{align-self:flex-start;color:#5a6b55;font-style:italic;padding:4px 8px}
 .report{margin:18px;border:3px double var(--ink);border-radius:8px;padding:20px;background:#fff}
 .report h3{font-family:Gaegu,cursive;font-size:2.1rem;margin:0}
@@ -56,14 +56,14 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .bar i.low{background:var(--red)}.bar i.mid{background:#d99a06}
 .rubric{display:grid;grid-template-columns:1fr auto;font-weight:700}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.btn{background:var(--board);color:var(--chalk);border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}
+.btn{min-height:48px;background:var(--board);color:var(--chalk);border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}
 .btn.secondary{background:#fff;color:var(--board);border:2px solid var(--board)}
 .hidden{display:none}
 details{margin-top:20px;color:var(--chalk-dim)}summary{cursor:pointer;font-weight:800;color:var(--chalk)}
 table{border-collapse:collapse;width:100%;font-size:.92rem;color:var(--ink);background:var(--paper)}
 th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 .notice{color:var(--chalk-dim);font-size:.95rem;max-width:75ch}
-@media(max-width:640px){.bubble{max-width:94%}.stars{font-size:1rem}}
+@media(max-width:640px){.bubble{max-width:94%}.stars{font-size:.92rem;letter-spacing:1px}.class-head{flex-wrap:wrap}.class-head>div:nth-child(2){min-width:0;flex:1}.topic{min-height:0}.report{margin:12px;padding:16px}.chat,.chips{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -83,7 +83,7 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
     <div><b id="studentName">Student</b><small id="studentMeta"></small></div>
     <div class="stars" id="stars" aria-label="Stars earned"></div>
   </div>
-  <div class="progress"><i id="progressBar"></i></div>
+  <div class="progress" role="progressbar" aria-label="Doubts answered" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressWrap"><i id="progressBar"></i></div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
   <button class="next hidden" id="nextBtn">Next doubt →</button>
@@ -102,16 +102,17 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 <script>
 const {TOPICS,startSession,currentDoubt,answerDoubt,scoreSession,grade,runEval}=window.TeachBack;
 const $=id=>document.getElementById(id);
-let state=null,lastResult=null;
+let state=null,lastResult=null,sessionSeq=0,answering=false,reportShown=false;
 const topicsEl=$("topics");
 Object.entries(TOPICS).forEach(([id,t])=>{
-  const b=document.createElement("button");b.className="topic";b.setAttribute("role","listitem");
+  const b=document.createElement("button");b.className="topic";
   b.innerHTML=`<b>${t.title}</b><span>${t.tagline}</span><span class="who">${t.student.name} · 5 doubts · tap to start →</span>`;
   b.addEventListener("click",()=>start(id));topicsEl.appendChild(b);
 });
 function bubble(cls,html){const d=document.createElement("div");d.className="bubble "+cls;d.innerHTML=html;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"});return d;}
-function starsText(){const s=state?scoreSession(state):{stars:0,maxStars:10};$("stars").textContent="★".repeat(s.stars)+"☆".repeat(s.maxStars-s.stars)+` ${s.stars}/${s.maxStars}`;}
+function starsText(){const s=state?scoreSession(state):{stars:0,maxStars:10};$("stars").textContent="★".repeat(s.stars)+"☆".repeat(s.maxStars-s.stars)+` ${s.stars}/${s.maxStars}`;$("stars").setAttribute("aria-label",`Stars earned ${s.stars} of ${s.maxStars}`);$("progressWrap").setAttribute("aria-valuenow",state?state.index:0);}
 function start(id){
+  const seq=++sessionSeq;answering=false;reportShown=false;
   state=startSession(id);const t=TOPICS[id];
   $("classroom").classList.remove("hidden");$("hint").classList.add("hidden");
   $("chat").innerHTML="";$("chips").innerHTML="";$("reportSlot").innerHTML="";$("nextBtn").classList.add("hidden");
@@ -121,19 +122,22 @@ function start(id){
   $("progressBar").style.width="0%";starsText();
   bubble("student-b",`<span class="name">${t.student.name}</span>${t.intro}`);
   $("classroom").scrollIntoView({behavior:"smooth"});
-  setTimeout(askDoubt,450);
+  setTimeout(()=>{if(seq===sessionSeq)askDoubt(seq);},450);
 }
-function askDoubt(){
+function askDoubt(seq){
+  if(seq!==undefined&&seq!==sessionSeq)return;
+  seq=sessionSeq;
   const t=TOPICS[state.topicId],d=currentDoubt(state);
   if(!d)return showReport();
   $("progressBar").style.width=(state.index/t.doubts.length*100)+"%";
   const typing=bubble("typing",t.student.name.split(",")[0]+" is thinking…");
   setTimeout(()=>{
+    if(seq!==sessionSeq)return;
     typing.remove();
     bubble("student-b",`<span class="name">Doubt ${state.index+1} of ${t.doubts.length} · ${d.concept}</span>${d.doubt}`);
     const chips=$("chips");chips.innerHTML="";
-    // shuffle options deterministically per doubt so correct isn't always same slot
-    const order=d.options.map((o,i)=>i).sort((a,b)=>((state.index*7+a*3)%5)-((state.index*7+b*3)%5));
+    const order=d.options.map((o,i)=>i);
+    for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}
     order.forEach(i=>{
       const c=document.createElement("button");c.className="chip";c.textContent=d.options[i].text;
       c.addEventListener("click",()=>answer(i,c));chips.appendChild(c);
@@ -141,6 +145,7 @@ function askDoubt(){
   },550);
 }
 function answer(i,btn){
+  if(answering||!state||state.done)return;answering=true;
   const res=answerDoubt(state,i);state=res.state;lastResult=res;
   bubble("teacher-b",res.option.text);
   document.querySelectorAll(".chip").forEach(c=>{c.disabled=true;});
@@ -154,10 +159,12 @@ function answer(i,btn){
   const nb=$("nextBtn");nb.textContent=state.done?"See my report card →":"Next doubt →";nb.classList.remove("hidden");nb.focus();
 }
 $("nextBtn").addEventListener("click",()=>{
-  $("nextBtn").classList.add("hidden");$("chips").innerHTML="";
+  if($("nextBtn").classList.contains("hidden"))return;
+  $("nextBtn").classList.add("hidden");$("chips").innerHTML="";answering=false;
   if(state.done)showReport();else askDoubt();
 });
 function showReport(){
+  if(reportShown)return;reportShown=true;
   const t=TOPICS[state.topicId],r=scoreSession(state),s=r.scores;
   bubble("student-b",`<span class="name">${t.student.name}</span>${s.overall>=70?"Okay teacher, I actually get it now.":"Hmm, I still have shaky spots — check my report card."}`);
   const bar=(l,v)=>`<div class="rubric"><span>${l}</span><span>${v}/100</span></div><div class="bar"><i class="${v<50?"low":v<75?"mid":""}" style="width:${v}%"></i></div>`;
