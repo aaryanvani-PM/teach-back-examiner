@@ -1,50 +1,76 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { TOPICS, analyse, probingQuestions, grade, runEval } = require("../logic.js");
+const { TOPICS, startSession, currentDoubt, answerDoubt, scoreSession, grade, simulate, runEval } = require("../logic.js");
 
-test("five preset topics exist", () => {
+test("eight predefined topics, five doubts each", () => {
   assert.deepStrictEqual(Object.keys(TOPICS).sort(),
-    ["compound", "inflation", "photosynthesis", "sky", "upi"]);
+    ["compound","gravity","inflation","internet","photosynthesis","sky","upi","vaccines"]);
+  for (const t of Object.values(TOPICS)) assert.strictEqual(t.doubts.length, 5);
 });
 
-test("good explanation scores higher than flawed", () => {
-  const good = analyse("photosynthesis",
-    "Chlorophyll captures sunlight, roots absorb water, carbon dioxide from the air becomes glucose and oxygen is released. For example mass comes from air, not from soil, over many years of growth in a big tree in a garden.");
-  const flawed = analyse("photosynthesis", "Plants eat food from the soil.");
-  assert.ok(good.scores.overall > flawed.scores.overall);
-  assert.ok(good.covered.includes("co2"));
+test("every doubt: 1 correct, 1 partial, 1 trap, explanation", () => {
+  for (const t of Object.values(TOPICS)) for (const d of t.doubts) {
+    assert.strictEqual(d.options.length, 3);
+    assert.deepStrictEqual(d.options.map(o=>o.kind).sort(), ["correct","partial","trap"]);
+    assert.ok(d.explain.length > 10 && d.doubt.length > 10);
+    assert.ok(d.options.every(o => o.reaction.length > 5));
+  }
 });
 
-test("misconception detected and probed first", () => {
-  const a = analyse("sky", "The sky reflects the ocean, that is why it is blue.");
-  assert.ok(a.misconceptions.includes("ocean-reflection"));
-  const qs = probingQuestions("sky", a);
-  assert.strictEqual(qs[0].kind, "misconception");
-  assert.ok(qs.length <= 3);
+test("one-tap flow: session advances doubt by doubt to done", () => {
+  let s = startSession("upi");
+  assert.strictEqual(currentDoubt(s).concept, "Wallet myth");
+  let steps = 0;
+  while (!s.done) { s = answerDoubt(s, 0).state; steps++; }
+  assert.strictEqual(steps, 5);
+  assert.strictEqual(currentDoubt(s), null);
+  assert.throws(() => answerDoubt(s, 0));
 });
 
-test("missing concepts become gap questions", () => {
-  const a = analyse("upi", "UPI is fast.");
-  const qs = probingQuestions("upi", a);
-  assert.ok(qs.every(q => q.kind === "gap"));
-  assert.ok(qs[0].question.length > 10);
+test("stars: correct 2, partial 1, trap 0", () => {
+  const d = currentDoubt(startSession("sky"));
+  const idx = k => d.options.findIndex(o=>o.kind===k);
+  assert.strictEqual(answerDoubt(startSession("sky"), idx("correct")).stars, 2);
+  assert.strictEqual(answerDoubt(startSession("sky"), idx("partial")).stars, 1);
+  assert.strictEqual(answerDoubt(startSession("sky"), idx("trap")).stars, 0);
 });
 
-test("empty explanation scores low, does not crash", () => {
-  const a = analyse("inflation", "");
-  assert.strictEqual(a.words, 0);
-  assert.ok(a.scores.overall < 40);
+test("scoring bands separate: correct > partial > trap", () => {
+  for (const id of Object.keys(TOPICS)) {
+    const c = simulate(id,"correct").scores.overall;
+    const p = simulate(id,"partial").scores.overall;
+    const tr = simulate(id,"trap").scores.overall;
+    assert.ok(c >= 85 && p > tr && p < c && tr <= 30, `${id} ${c}/${p}/${tr}`);
+  }
 });
 
-test("unknown topic throws", () => assert.throws(() => analyse("nope", "x")));
+test("report names weak and strong concepts", () => {
+  let s = startSession("gravity");
+  // answer first correct, rest trap
+  let first = true;
+  while (!s.done) {
+    const d = currentDoubt(s);
+    const idx = d.options.findIndex(o=>o.kind===(first?"correct":"trap"));
+    first = false; s = answerDoubt(s, idx).state;
+  }
+  const r = scoreSession(s);
+  assert.strictEqual(r.strong.length, 1);
+  assert.strictEqual(r.weak.length, 4);
+  assert.strictEqual(r.traps, 4);
+});
+
+test("unknown topic / bad option throw", () => {
+  assert.throws(() => startSession("nope"));
+  assert.throws(() => answerDoubt(startSession("sky"), 99));
+});
 
 test("grade bands", () => {
-  assert.strictEqual(grade(90), "Feynman-ready");
-  assert.strictEqual(grade(10), "Start again, simpler");
+  assert.strictEqual(grade(100), "Doubt-clearing star");
+  assert.strictEqual(grade(0), "Student still confused");
 });
 
-test("golden eval: all bands pass, misconceptions detected", () => {
+test("eval: bank coverage + bands pass all topics", () => {
   const e = runEval();
-  assert.strictEqual(e.passed, e.total, JSON.stringify(e.rows, null, 2));
-  assert.strictEqual(e.misconceptionDetection, "5/5");
+  assert.strictEqual(e.passed, e.total, JSON.stringify(e.rows));
+  assert.strictEqual(e.totalDoubts, 40);
 });
