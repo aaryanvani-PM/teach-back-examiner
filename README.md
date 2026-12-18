@@ -1,5 +1,7 @@
 # Teach-Back Examiner — clear the student's doubts
 
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://aaryanvani-pm.github.io/teach-back-examiner/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Pick a topic. A confused student immediately asks you doubts in chat.
 Tap the best answer, earn stars, survive 5 doubts, get a Feynman
 report card. No typing, no signup, one tap to start.
