@@ -58,14 +58,16 @@ Live LLM student would need its own eval before any claim.
 
 ## Live AI mode — shipped, opt-in, demo default
 
-Demo mode is default, zero cost, no key anywhere in this repo, and
+Demo mode is default, no key anywhere in this repo, and
 works fully without live. Live mode (toggle in UI) adds: dynamic
 LLM student doubts, free-text teaching, misconception detection,
 adaptive follow-ups, AI Feynman report card.
 
 Architecture: GitHub Pages (static) -> Cloudflare Worker proxy
 (`worker/`) -> OpenAI. The key exists ONLY as a Worker secret.
-Frontend endpoint is set in `config.js` (empty = demo only).
+Frontend endpoint is set in `config.js` to
+`https://teach-back-live.aaryanvani.workers.dev` (demo still default;
+live falls back to demo until the Worker secret is saved).
 Any live failure/cap/timeout falls back to demo automatically.
 
 Guardrails in `worker/src/index.js` (tested, mocked fetch):
@@ -94,7 +96,8 @@ $0.25/day cap bounds worst-case burn regardless.
 4. Optional hard caps: `npx wrangler kv namespace create RATE_KV`,
    uncomment the KV block in `wrangler.toml`, paste the id.
 5. `npx wrangler deploy` -> copy the `*.workers.dev` URL.
-6. Put that URL in `config.js` (`TEACHBACK_LIVE_ENDPOINT`), push.
+6. Done: `config.js` points at
+   `https://teach-back-live.aaryanvani.workers.dev`.
 7. Kill switch anytime: set `LIVE_ENABLED="false"` in
    `wrangler.toml`, redeploy. Demo keeps working regardless.
 
@@ -133,7 +136,7 @@ Hook:
 > typing. Photosynthesis trap: "plants eat food from soil" — did
 > you fall for it?
 >
-> Demo runs at zero API cost; live mode is designed with per-IP
+> Demo is rule-based; live mode is designed with per-IP
 > limits + daily spend cap because my OpenAI budget is $4–5.
 >
 > Clear Meera's doubts: [live link]. What topic would expose you?

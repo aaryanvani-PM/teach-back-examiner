@@ -1,4 +1,4 @@
-// Live mode endpoint (Cloudflare Worker URL). Empty = demo only (default).
-// After deploying worker/ (see README), set e.g.:
-// window.TEACHBACK_LIVE_ENDPOINT = "https://teach-back-live.<your-subdomain>.workers.dev";
-window.TEACHBACK_LIVE_ENDPOINT = "";
+// Live mode endpoint (Cloudflare Worker URL). Demo remains the default mode;
+// live is opt-in via the toggle and falls back to demo on any failure
+// (including until the OPENAI_API_KEY secret is saved in Cloudflare).
+window.TEACHBACK_LIVE_ENDPOINT = "https://teach-back-live.aaryanvani.workers.dev";
