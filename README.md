@@ -1,175 +1,170 @@
-# Teach-Back Examiner — Teach Meera anything
+# Teach-Back Examiner — Teach Meera anything. She asks the doubts.
 
-Teach Meera anything — she asks the doubts that expose your gaps.
-Meera, 12, is an animated, curious child student. In **Demo**, clear
-her doubts across 8 curated topics by tapping answers. In **Live**,
-teach her any age-appropriate topic in your own words: she asks
-dynamic doubts, spots misconceptions, adapts, and grades your
-teaching. Survive 5 doubts, earn stars, get a Feynman report card.
+**Live:** https://aaryanvani-pm.github.io/teach-back-examiner/
 
-**Live demo:** https://aaryanvani-pm.github.io/teach-back-examiner/
-Runs fully client-side in demo mode — no API key, no data leaves the browser.
+Meera is a curious 12-year-old student. You are the teacher. Clear
+five of her doubts, earn stars, and get a report card that names
+what you actually understand — and what you only thought you did.
 
-## Why this exists
+The first screen shows the idea in action: Meera, a sample doubt
+("Wait wait — plants eat food from the soil through their roots,
+right?"), and the topic picker. No setup, no login, no API key
+needed to see the value.
 
-Asking AI to teach you hides your gaps: the model fills them silently.
-Teaching exposes them. V1 asked users to type a full explanation —
-too much friction, so V2 flips to the interaction people actually
-enjoy: a student character asking doubts, you clearing them by tapping
-answer chips. The misconception trap in every question is the exam.
+## The Feynman technique, as a product
 
-Proof Pack project: product thinking (friction removal, guided flow),
-AI thinking (misconception bank, scoring rubric, eval), honest limits.
+This project is built on the **Feynman technique for learning**:
+if you cannot explain something simply, you do not understand it
+well enough. The technique has four moves, and each one is a
+product mechanic here:
 
-## How it works
+1. **Pick a concept.** A curated topic card in Demo, or any topic
+   you type in Live.
+2. **Teach it to a child.** Meera is 12, asks childlike questions,
+   and holds common misconceptions. Jargon and hand-waving do not
+   survive her follow-ups.
+3. **Find the gaps.** Every doubt contains a misconception trap.
+   Falling for one, or explaining around it, is the signal that
+   your understanding has a hole exactly there.
+4. **Simplify and repeat.** Adaptive follow-ups make you re-teach
+   the weak spot in plainer words, and the report card names the
+   concepts to revisit before you try again.
 
-1. **Pick how to teach.** Demo: 8 curated topic cards
-   (Photosynthesis, Compound Interest, How UPI Works, Why the Sky Is
-   Blue, Inflation, Gravity, How Vaccines Work, How the Internet
-   Works), tap answers. Live: any topic — type your own (up to 60
-   characters, safety-checked) or tap a suggestion like Black Holes,
-   Stock Market, French Revolution, How AI Learns, Cricket LBW Rule,
-   or Volcanoes — then type your teaching.
-2. **Student asks a doubt** in a chat bubble — each topic has its own
-   student — Meera, 12, one consistent curious child persona across all topics, with an animated inline-SVG avatar (blinks; thinking/curious/happy/confused/celebrating states, reduced-motion respected) and a
-   personality. 5 doubts per topic, 40 total.
-3. **Clear the doubt.** Demo: tap an answer chip (1 correct, 1
-   partial, 1 misconception trap per doubt). Live: explain in your
-   own words; Meera judges correct / partial / trap, names any
-   misconception, and asks an adaptive follow-up. Stars update
-   (correct ★★, partial ★, trap ☆), progress bar moves.
-4. **Report card:** coverage, clarity, misconception-free, strong vs
-   revisit concepts named, copyable share summary, replay.
+Asking an AI to teach you hides your gaps — the model fills them
+silently. Teaching exposes them. That inversion is the product.
 
-Clear next action at every step: topic card → answer chip → Next
-doubt → report card. Minimal typing: none required.
+## Two ways to teach
 
-## Scoring rubric (demo mode, deterministic)
+### Demo — 8 curated topics, tap answers
 
-- **Coverage (45%)** — correct = full, partial = half, per doubt.
-- **Misconception-free (30%)** — traps hit reduce this.
-- **Clarity (25%)** — stars earned / max stars.
-- Overall 0–100 with grade bands; weak/strong concepts named.
+Rule-based and fully client-side; nothing leaves the browser.
+Eight topics, five doubts each, 40 doubts total:
 
-## Eval — question bank & scoring bands
+Photosynthesis · Compound Interest · How UPI Works · Why the Sky
+Is Blue · Inflation · Gravity · How Vaccines Work · How the
+Internet Works
 
-`runEval()` checks every topic: 5 doubts, each with exactly
-correct/partial/trap options + explanation, and simulated paths
-(all-correct ≥85, all-partial between, all-trap ≤30) separate cleanly.
+Each doubt offers three answer chips: one correct, one partial,
+one misconception trap. Stars update per answer (correct ★★,
+partial ★, trap ☆), with an explanation after every pick.
 
-Results (18 Dec 2026): **8/8 topics pass, 40 doubts**; all-correct
-scores 100, all-partial 65, all-trap 0 on every topic.
+### Live — any topic, type your teaching
 
-Honest scope: this measures bank completeness and rubric behaviour,
-not LLM quality or learning outcomes. Chips can be guessed (33% by
-chance); the trap design and explanations are the teaching value.
-Live LLM student would need its own eval before any claim.
+Opt-in toggle. Type any age-appropriate topic (up to 60
+characters, safety-checked server-side) or tap a suggestion:
+Black Holes, Stock Market, French Revolution, How AI Learns,
+Cricket LBW Rule, Volcanoes.
 
-## Live AI mode — shipped, opt-in, demo default
+Meera then asks dynamic doubts generated for that topic. You teach
+in your own words (up to 1,200 characters per explanation). She
+judges each explanation correct / partial / trap, names any
+misconception she detects, reacts in character, and asks an
+adaptive follow-up that probes the weakest part of what you said.
 
-Demo mode is default, no key anywhere in this repo, and
-works fully without live. Live mode (toggle in UI) adds: **any-topic teaching** (custom topic
-input + suggested chips, sanitized and safety-checked server-side),
-dynamic LLM student doubts, free-text teaching, misconception
-detection, adaptive follow-ups, AI Feynman report card. Demo stays
-the 8 curated topics; asking for a custom topic in Demo prompts a
-switch to Live instead of breaking.
+Asking for a custom topic while in Demo prompts a switch to Live
+instead of failing. If Live is unavailable for any reason — cap
+reached, timeout, upstream error — the app falls back to Demo and
+shows the reason in a persistent notice.
 
-Architecture: GitHub Pages (static) -> Cloudflare Worker proxy
-(`worker/`) -> OpenAI. The key exists ONLY as a Worker secret.
-Frontend endpoint is set in `config.js` to
-`https://teach-back-live.aaryanvani.workers.dev` (public URL, not a
-secret; also inlined as a fallback in `index.html` with a versioned
-`config.js?v=…` script tag so a stale cached config cannot silently
-disable Live). Demo is still the default. Any live
-failure/cap/timeout falls back to Demo **with the reason shown** in a
-persistent notice.
+## Meera
 
-Guardrails in `worker/src/index.js` (tested, mocked fetch):
-kill switch `LIVE_ENABLED`, daily estimated spend cap
-(`DAILY_SPEND_USD`, default $0.25), per-IP 30/hr, per-session
-8 calls, input max 1200 chars, history capped, `max_tokens` 350,
-12s timeout, custom-topic validation (≤60 chars, plain subject-label
-charset, blocked unsafe/injection patterns; topic treated as an
-untrusted label in the prompt), prompt-injection-resistant system
-prompt, first-doubt caching, JSON validation/clamping.
-In-memory counters are per-isolate; bind KV `RATE_KV` for hard
-global caps (see `worker/wrangler.toml`).
+One consistent persona across every topic: curious, literal,
+easily delighted, and prone to the exact misconceptions real
+students hold. Her avatar is an animated inline SVG (no image
+assets) with distinct states wired to the session: idle blink and
+bob, thinking, curious, happy, confused, and celebrating on the
+report card. `prefers-reduced-motion` is respected.
 
-Cost: default model `gpt-4o-mini` ($0.15 in / $0.60 out per 1M,
-Dec 2026). A 5-doubt live session is ~6 calls, roughly
-4-5k input + 1.5k output tokens = **~$0.001-0.002/session**.
-$4-5 of credits = roughly 2,000+ sessions before caps; the
-$0.25/day cap bounds worst-case burn regardless.
+## Report card
 
-### Deploy live (Aryan's steps, ~10 min)
+After five doubts: an overall score with grade band, coverage /
+clarity / misconception-free breakdown, strong concepts and
+concepts to revisit named explicitly, Meera's verdict, and a
+copyable share summary.
 
-1. OpenAI: platform.openai.com -> API keys -> create a restricted
-   key for this project; set a hard monthly budget alert/limit
-   (e.g. $5) in Billing -> Limits. Copy the key once.
-2. Cloudflare (free account): `cd worker && npx wrangler login`
-3. `npx wrangler secret put OPENAI_API_KEY` -> paste key when
-   prompted. It is stored only in Cloudflare, never in git.
-4. Optional hard caps: `npx wrangler kv namespace create RATE_KV`,
-   uncomment the KV block in `wrangler.toml`, paste the id.
-5. `npx wrangler deploy` -> copy the `*.workers.dev` URL.
-6. Done: `config.js` points at
-   `https://teach-back-live.aaryanvani.workers.dev`.
-7. Kill switch anytime: set `LIVE_ENABLED="false"` in
-   `wrangler.toml`, redeploy. Demo keeps working regardless.
+Demo scoring is deterministic: coverage 45% (correct = full,
+partial = half), misconception-free 30%, clarity 25% (stars
+earned / max stars). Live scoring comes from the model's
+per-doubt verdicts, validated and clamped server-side.
 
-## Design token plan (design-unslop)
+## Architecture
 
-1. **Domain metaphor:** Indian classroom chalkboard + notebook-paper
-   chat. Student writes doubts; report card is school paper.
-2. **Palette:** board green `#1e4d3b`, deep board `#173c2e`, chalk
-   `#f7f3e3`, chalk yellow `#ffd94d`, chalk pink `#ffb3c7`, paper
-   `#fffdf4`, red pen `#c0392b`.
-3. **Type:** Gaegu (chalk display) + Karla (text/chat). Distinct from
-   EngageLab (Baloo 2 + Nunito, peach) and BidLab (JetBrains Mono,
-   near-black terminal).
-4. **Layout:** board hero, topic-card grid (one-tap start), then a
-   single chat classroom column with chips — guided, not dashboard.
-5. **Signature:** wavy chalk underline, student avatar + star tracker,
-   double-rule report card.
-6. **Voice:** playful student, plain words. Buttons verb+object:
-   "Next doubt", "See my report card", "Copy shareable summary".
-
-## Run / test
-
-```bash
-node --test test/logic.test.js worker/test/worker.test.mjs
-# open index.html, or serve statically; Pages deploys from main root
+```
+GitHub Pages (static: index.html, logic.js, config.js)
+        │  Live mode only, opt-in
+        ▼
+Cloudflare Worker proxy (worker/src/index.js)
+        │  secret held only in Cloudflare
+        ▼
+OpenAI gpt-4o-mini
 ```
 
-## LinkedIn post draft
+- **Demo** needs no backend at all: the doubt bank, scoring, and
+  eval live in `logic.js`.
+- **Live** sends the topic and your typed explanations to the
+  Worker. The OpenAI key exists only as a Worker secret — never
+  in this repo, the frontend, or the browser. The endpoint in
+  `config.js` is a public URL, not a credential; it is also
+  inlined as a fallback in `index.html` with a versioned script
+  tag so a stale cached config cannot silently disable Live.
 
-Hook:
-> V1 of my Teach-Back Examiner made people type a full explanation.
-> Nobody wants homework. So I flipped it: the AI student asks YOU
-> doubts in chat, you tap answers, misconception traps catch you.
->
-> Demo: 8 curated topics, 40 doubts, tap answers. Live: teach her
-> any topic in your own words. Photosynthesis trap: "plants eat
-> food from soil" — did you fall for it?
->
-> Demo is rule-based; live mode is designed with per-IP
-> limits + daily spend cap because my OpenAI budget is $4–5.
->
-> Clear Meera's doubts: [live link]. What topic would expose you?
+### Guardrails (Live)
 
-30-second demo script:
-1. (0–4s) Tap Photosynthesis card. Student Meera appears instantly.
-2. (4–12s) Doubt 1: "Plants eat food from soil, right?" Tap trap.
-   ☆ Misconception trap + explanation.
-3. (12–24s) Clear next doubts correctly, stars fill, progress moves.
-4. (24–30s) Report card: score, revisit concepts named. "My gaps, graded."
+Live is designed to run on a few dollars of credit without
+surprises:
+
+- Kill switch (`LIVE_ENABLED`) — Demo keeps working regardless
+- Daily estimated spend cap, default **$0.25/day**
+- Per-IP limit 30 calls/hour, per-session limit 8 calls
+- `max_tokens` 350, 12-second upstream timeout, history capped
+- Topic validation: ≤60 chars, plain subject-label charset,
+  blocked unsafe/injection patterns; the topic is treated as an
+  untrusted label in the prompt, and topics must stay
+  age-appropriate because Meera is 12
+- Prompt-injection-resistant system prompt, JSON response
+  validation and clamping, first-doubt caching per topic
+- Estimated cost ≈ $0.001–0.002 per five-doubt session on
+  `gpt-4o-mini`; in-memory counters are per-isolate, with an
+  optional KV binding (`RATE_KV`) for hard global caps
+
+## Eval
+
+`runEval()` in `logic.js` checks the Demo bank: every topic has
+five doubts, each with exactly correct / partial / trap options
+plus an explanation, and simulated all-correct / all-partial /
+all-trap paths separate cleanly (100 / 65 / 0 on every topic).
+
+Honest scope: this measures bank completeness and rubric
+behaviour, not LLM quality or learning outcomes. Answer chips can
+be guessed; the trap design and explanations carry the teaching
+value.
+
+## Run and test
+
+```bash
+# tests (24, all passing)
+node --test test/logic.test.js worker/test/worker.test.mjs
+
+# run locally: open index.html, or serve the folder statically
+npx serve .
+```
+
+## Deployment
+
+- **Site:** GitHub Pages from `main` root —
+  https://aaryanvani-pm.github.io/teach-back-examiner/
+- **Live proxy:** Cloudflare Worker `teach-back-live`
+  (`worker/wrangler.toml`). Deploy with `npx wrangler deploy`
+  from `worker/`; set the key once with
+  `npx wrangler secret put OPENAI_API_KEY`. Non-secret settings
+  (model, caps, allowed origin, kill switch) live in
+  `wrangler.toml`. To disable Live instantly, set
+  `LIVE_ENABLED="false"` and redeploy.
 
 ## Honesty notes
 
-Prototype. Demo student is rule-based over a hand-built doubt bank,
-labelled in UI. No users/usage figures, no learning-outcome claims.
-Live LLM mode is shipped behind an opt-in toggle + server proxy
-(Worker deployed, secret saved in Cloudflare only). Custom Live
-topics are safety-checked; Meera is 12, so topics must stay
-age-appropriate and educational.
+Prototype, built as a portfolio piece. Demo content is synthetic
+and labelled as such in the UI; the Demo student is rule-based
+over a hand-built doubt bank, not an LLM. Live mode is a real LLM
+behind the guardrails above. No user or usage figures are
+claimed, and no learning-outcome claims are made.
