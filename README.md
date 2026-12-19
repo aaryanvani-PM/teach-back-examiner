@@ -65,9 +65,7 @@ adaptive follow-ups, AI Feynman report card.
 
 Architecture: GitHub Pages (static) -> Cloudflare Worker proxy
 (`worker/`) -> OpenAI. The key exists ONLY as a Worker secret.
-Frontend endpoint is set in `config.js` to
-`https://teach-back-live.aaryanvani.workers.dev` (demo still default;
-live falls back to demo until the Worker secret is saved).
+Frontend endpoint is set in `config.js` (empty = demo only).
 Any live failure/cap/timeout falls back to demo automatically.
 
 Guardrails in `worker/src/index.js` (tested, mocked fetch):
@@ -96,8 +94,7 @@ $0.25/day cap bounds worst-case burn regardless.
 4. Optional hard caps: `npx wrangler kv namespace create RATE_KV`,
    uncomment the KV block in `wrangler.toml`, paste the id.
 5. `npx wrangler deploy` -> copy the `*.workers.dev` URL.
-6. Done: `config.js` points at
-   `https://teach-back-live.aaryanvani.workers.dev`.
+6. Put that URL in `config.js` (`TEACHBACK_LIVE_ENDPOINT`), push.
 7. Kill switch anytime: set `LIVE_ENABLED="false"` in
    `wrangler.toml`, redeploy. Demo keeps working regardless.
 

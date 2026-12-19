@@ -15,7 +15,6 @@
 h1{font-family:Gaegu,cursive;font-size:clamp(2.3rem,6vw,3.8rem);line-height:1.02;margin:.1em 0}
 h1 .u{color:var(--yellow);text-decoration:underline wavy var(--pink) 3px;text-underline-offset:8px}
 .lede{font-size:1.12rem;max-width:64ch}.why{color:var(--chalk-dim);max-width:70ch}
-.stamp{display:inline-block;border:2px solid var(--pink);color:var(--pink);border-radius:4px;padding:2px 10px;transform:rotate(-2deg);font-weight:700;font-size:.82rem}
 main{padding:24px 20px 56px}
 h2{font-family:Gaegu,cursive;font-size:2rem;margin:.2em 0 .5em}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px;margin:16px 0 26px}
@@ -127,12 +126,12 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 <header class="board"><div class="wrap">
 <h1>Clear my doubts.<br>The AI is the <span class="u">confused student</span>.</h1>
 <p class="lede"><strong>What:</strong> Pick a topic — Meera, 12, immediately pops up with doubts in chat. Tap the best answer, earn stars, survive 5 doubts, get a Feynman report card. No typing, no signup.</p>
-<p class="why"><strong>Why:</strong> Asking AI to teach hides your gaps. Teaching a confused student exposes them — especially misconception traps. <span class="stamp">DEMO · ZERO API COST</span></p>
+<p class="why"><strong>Why:</strong> Asking AI to teach hides your gaps. Teaching a confused student exposes them — especially misconception traps.</p>
 </div></header>
 <main><div class="wrap">
 <h2>1 · Pick a topic — one tap starts</h2>
 <div class="modebar" role="group" aria-label="Mode">
-  <button class="modebtn active" id="modeDemo" aria-pressed="true">🎓 Demo · tap answers · zero cost</button>
+  <button class="modebtn active" id="modeDemo" aria-pressed="true">🎓 Demo · tap answers</button>
   <button class="modebtn" id="modeLive" aria-pressed="false">🤖 Live AI student · type your teaching</button>
   <span class="modenote" id="modeNote">Demo is default and always works. Live needs the proxy deployed (README); if it's unavailable you'll fall back to demo.</span>
 </div>
@@ -217,7 +216,7 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 <p>8 topics × 5 doubts = 40 questions. Each doubt has 1 correct, 1 partial, 1 misconception-trap option. Simulated paths: all-correct, all-partial, all-trap must land in separated score bands. Honest scope: measures bank completeness + rubric, not LLM quality.</p>
 <div id="evalTable" style="overflow-x:auto"></div><p id="evalSummary"></p></details>
 <details><summary>Live AI mode &amp; cost guardrails</summary>
-<p>Demo mode is fully client-side: canned student, zero cost, no key anywhere. Live mode is designed server-side only — browser calls a proxy holding the OpenAI key in an environment variable, with per-IP + per-session rate limits, daily spend cap + kill switch, cheapest model, capped tokens, caching, and fallback to demo. Budget is $4–5 of credits; no user can abuse the key through this page. See README.</p></details>
+<p>Demo mode is fully client-side: rule-based student, no key anywhere. Live mode is designed server-side only — browser calls a proxy holding the OpenAI key in an environment variable, with per-IP + per-session rate limits, daily spend cap + kill switch, cheapest model, capped tokens, caching, and fallback to demo. Budget is $4–5 of credits; no user can abuse the key through this page. See README.</p></details>
 <p class="notice">Prototype by Aryan Vani. Rule-based demo student over a hand-built doubt bank — a teaching aid, not an exam authority. Nothing leaves your browser.</p>
 </div></main>
 <script src="config.js"></script>
