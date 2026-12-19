@@ -2,6 +2,10 @@
 // Interactive doubt-clearing: pick topic -> student asks doubts -> tap answer chips.
 // Demo mode is rule-based over a hand-built question bank. Live mode (README)
 // would call a server proxy, never a browser key.
+// IIFE: keep TOPICS/functions out of global scope — the inline page script
+// destructures window.TeachBack, and global const/function declarations
+// would collide with it (SyntaxError killed first-load rendering, 19 Dec 2026).
+(function () {
 const TOPICS = {
  "photosynthesis": {
   "title": "Photosynthesis",
@@ -1091,3 +1095,4 @@ function runEval(){
 const api = { TOPICS, startSession, currentDoubt, answerDoubt, scoreSession, grade, simulate, runEval };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (typeof window !== "undefined") window.TeachBack = api;
+})();

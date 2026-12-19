@@ -74,3 +74,14 @@ test("eval: bank coverage + bands pass all topics", () => {
   assert.strictEqual(e.passed, e.total, JSON.stringify(e.rows));
   assert.strictEqual(e.totalDoubts, 40);
 });
+
+test("browser load: logic.js + inline destructure do not collide (19 Dec 2026 bug)", () => {
+  const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
+  const ctx = { window: {}, console };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "logic.js"), "utf8"), ctx);
+  // Exact pattern the inline page script uses — must not throw SyntaxError.
+  const n = vm.runInContext(
+    "const {TOPICS,startSession,currentDoubt,answerDoubt,scoreSession,grade,runEval}=window.TeachBack; Object.keys(TOPICS).length", ctx);
+  assert.strictEqual(n, 8);
+});

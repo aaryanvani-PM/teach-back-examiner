@@ -58,6 +58,13 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn{min-height:48px;background:var(--board);color:var(--chalk);border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}
 .btn.secondary{background:#fff;color:var(--board);border:2px solid var(--board)}
+.sample{background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px;box-shadow:0 8px 22px rgba(0,0,0,.3);margin:14px 0 4px}
+.sample-head{font-family:Gaegu,cursive;font-size:1.25rem;margin:0;color:var(--board)}
+.sample-q{font-size:1.12rem;font-weight:700;margin:6px 0 10px}
+.sample-opts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.sample-opts span{border:2px solid #cfd6c2;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.94rem;background:#fff}
+.sample-opts .sample-good{border-color:var(--green);background:#dff3e4}
+.sample-foot{color:#5a6b55;font-size:.94rem;margin:10px 0 0}
 .hidden{display:none}
 details{margin-top:20px;color:var(--chalk-dim)}summary{cursor:pointer;font-weight:800;color:var(--chalk)}
 table{border-collapse:collapse;width:100%;font-size:.92rem;color:var(--ink);background:var(--paper)}
@@ -75,6 +82,12 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 </div></header>
 <main><div class="wrap">
 <h2>1 · Pick a topic — one tap starts</h2>
+<div class="sample" aria-label="Sample doubt preview">
+  <p class="sample-head">👩‍🏫 Sample doubt · Meera, 12 · Photosynthesis</p>
+  <p class="sample-q">“Wait — plants eat food from the soil through roots, right?”</p>
+  <p class="sample-opts"><span>Yes, roots absorb ready-made food</span><span class="sample-good">No — leaves make food; roots absorb water ✓</span><span>Half from soil, half from leaves</span></p>
+  <p class="sample-foot">8 topics · 40 doubts · 5 doubts per session · ★★ correct, ★ partial, ☆ misconception trap · Feynman report card at the end</p>
+</div>
 <div class="topics" id="topics" role="list"></div>
 
 <section class="classroom hidden" id="classroom" aria-label="Student doubt chat">
@@ -100,8 +113,9 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 </div></main>
 <script src="logic.js"></script>
 <script>
-const {TOPICS,startSession,currentDoubt,answerDoubt,scoreSession,grade,runEval}=window.TeachBack;
 const $=id=>document.getElementById(id);
+if(!window.TeachBack){$("topics").innerHTML='<p class="notice">The demo script failed to load — please hard-refresh (Ctrl/Cmd+Shift+R).</p>';throw new Error("TeachBack logic failed to load");}
+const {TOPICS,startSession,currentDoubt,answerDoubt,scoreSession,grade,runEval}=window.TeachBack;
 let state=null,lastResult=null,sessionSeq=0,answering=false,reportShown=false;
 const topicsEl=$("topics");
 Object.entries(TOPICS).forEach(([id,t])=>{
