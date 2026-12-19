@@ -1,7 +1,5 @@
 # Teach-Back Examiner — clear the student's doubts
 
-[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://aaryanvani-pm.github.io/teach-back-examiner/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-
 Pick a topic. A confused student immediately asks you doubts in chat.
 Tap the best answer, earn stars, survive 5 doubts, get a Feynman
 report card. No typing, no signup, one tap to start.
@@ -58,18 +56,47 @@ not LLM quality or learning outcomes. Chips can be guessed (33% by
 chance); the trap design and explanations are the teaching value.
 Live LLM student would need its own eval before any claim.
 
-## Live AI mode — design and cost guardrails
+## Live AI mode — shipped, opt-in, demo default
 
-Demo mode is default, zero cost, no key anywhere in this repo.
-Live mode (not wired in this static build) is designed server-side:
+Demo mode is default, zero cost, no key anywhere in this repo, and
+works fully without live. Live mode (toggle in UI) adds: dynamic
+LLM student doubts, free-text teaching, misconception detection,
+adaptive follow-ups, AI Feynman report card.
 
-- Browser → **server proxy** → OpenAI. Key only in server env var.
-- **Per-IP rate limiting** + per-session caps, so no user can abuse
-  the key through the project.
-- **Daily spend cap + kill switch**; cap hit → demo responses.
-  Budget context: $4–5 of credits, so caps are hard requirements.
-- Cheapest suitable model, small `max_tokens`, caching, structured
-  outputs validated against the doubt schema, demo fallback on failure.
+Architecture: GitHub Pages (static) -> Cloudflare Worker proxy
+(`worker/`) -> OpenAI. The key exists ONLY as a Worker secret.
+Frontend endpoint is set in `config.js` (empty = demo only).
+Any live failure/cap/timeout falls back to demo automatically.
+
+Guardrails in `worker/src/index.js` (tested, mocked fetch):
+kill switch `LIVE_ENABLED`, daily estimated spend cap
+(`DAILY_SPEND_USD`, default $0.25), per-IP 30/hr, per-session
+8 calls, input max 1200 chars, history capped, `max_tokens` 350,
+12s timeout, topic allowlist, prompt-injection-resistant system
+prompt, first-doubt caching, JSON validation/clamping.
+In-memory counters are per-isolate; bind KV `RATE_KV` for hard
+global caps (see `worker/wrangler.toml`).
+
+Cost: default model `gpt-4o-mini` ($0.15 in / $0.60 out per 1M,
+Dec 2026). A 5-doubt live session is ~6 calls, roughly
+4-5k input + 1.5k output tokens = **~$0.001-0.002/session**.
+$4-5 of credits = roughly 2,000+ sessions before caps; the
+$0.25/day cap bounds worst-case burn regardless.
+
+### Deploy live (Aryan's steps, ~10 min)
+
+1. OpenAI: platform.openai.com -> API keys -> create a restricted
+   key for this project; set a hard monthly budget alert/limit
+   (e.g. $5) in Billing -> Limits. Copy the key once.
+2. Cloudflare (free account): `cd worker && npx wrangler login`
+3. `npx wrangler secret put OPENAI_API_KEY` -> paste key when
+   prompted. It is stored only in Cloudflare, never in git.
+4. Optional hard caps: `npx wrangler kv namespace create RATE_KV`,
+   uncomment the KV block in `wrangler.toml`, paste the id.
+5. `npx wrangler deploy` -> copy the `*.workers.dev` URL.
+6. Put that URL in `config.js` (`TEACHBACK_LIVE_ENDPOINT`), push.
+7. Kill switch anytime: set `LIVE_ENABLED="false"` in
+   `wrangler.toml`, redeploy. Demo keeps working regardless.
 
 ## Design token plan (design-unslop)
 
@@ -91,7 +118,7 @@ Live mode (not wired in this static build) is designed server-side:
 ## Run / test
 
 ```bash
-node --test test/logic.test.js   # 9 tests
+node --test test/logic.test.js worker/test/worker.test.mjs   # 17 tests
 # open index.html, or serve statically; Pages deploys from main root
 ```
 
@@ -122,4 +149,5 @@ Hook:
 
 Prototype. Demo student is rule-based over a hand-built doubt bank,
 labelled in UI. No users/usage figures, no learning-outcome claims.
-Live LLM mode is documented design, not shipped in this static build.
+Live LLM mode is shipped behind an opt-in toggle + server proxy;
+it stays demo-only until the Worker is deployed with a secret key.

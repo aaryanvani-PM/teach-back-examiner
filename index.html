@@ -65,6 +65,13 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .sample-opts span{border:2px solid #cfd6c2;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.94rem;background:#fff}
 .sample-opts .sample-good{border-color:var(--green);background:#dff3e4}
 .sample-foot{color:#5a6b55;font-size:.94rem;margin:10px 0 0}
+.modebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
+.modebtn{min-height:48px;border:2.5px solid var(--chalk);background:transparent;color:var(--chalk);border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer}
+.modebtn.active{background:var(--yellow);color:#3a2c00;border-color:var(--yellow)}
+.modenote{color:var(--chalk-dim);font-size:.92rem;flex-basis:100%}
+.livebox{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.livebox textarea{font:inherit;padding:12px;border:2.5px solid var(--board);border-radius:12px;width:100%}
+.livebox .next{margin:0}
 .hidden{display:none}
 details{margin-top:20px;color:var(--chalk-dim)}summary{cursor:pointer;font-weight:800;color:var(--chalk)}
 table{border-collapse:collapse;width:100%;font-size:.92rem;color:var(--ink);background:var(--paper)}
@@ -82,6 +89,11 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 </div></header>
 <main><div class="wrap">
 <h2>1 · Pick a topic — one tap starts</h2>
+<div class="modebar" role="group" aria-label="Mode">
+  <button class="modebtn active" id="modeDemo" aria-pressed="true">🎓 Demo · tap answers · zero cost</button>
+  <button class="modebtn" id="modeLive" aria-pressed="false">🤖 Live AI student · type your teaching</button>
+  <span class="modenote" id="modeNote">Demo is default and always works. Live needs the proxy deployed (README); if it's unavailable you'll fall back to demo.</span>
+</div>
 <div class="sample" aria-label="Sample doubt preview">
   <p class="sample-head">👩‍🏫 Sample doubt · Meera, 12 · Photosynthesis</p>
   <p class="sample-q">“Wait — plants eat food from the soil through roots, right?”</p>
@@ -99,6 +111,12 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
   <div class="progress" role="progressbar" aria-label="Doubts answered" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressWrap"><i id="progressBar"></i></div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
+  <div class="livebox hidden" id="liveBox">
+    <label for="explainInput"><strong>Teach the student</strong> — explain in your own words (max 1200 chars). The AI student judges misconceptions and adapts.</label>
+    <textarea id="explainInput" rows="3" maxlength="1200" placeholder="e.g. Leaves make food from sunlight, water and CO2; roots only absorb water and minerals…"></textarea>
+    <button class="next" id="liveSubmit">Send explanation →</button>
+    <p class="notice" id="liveStatus" aria-live="polite"></p>
+  </div>
   <button class="next hidden" id="nextBtn">Next doubt →</button>
   <div id="reportSlot"></div>
 </section>
@@ -111,6 +129,7 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 <p>Demo mode is fully client-side: canned student, zero cost, no key anywhere. Live mode is designed server-side only — browser calls a proxy holding the OpenAI key in an environment variable, with per-IP + per-session rate limits, daily spend cap + kill switch, cheapest model, capped tokens, caching, and fallback to demo. Budget is $4–5 of credits; no user can abuse the key through this page. See README.</p></details>
 <p class="notice">Prototype by Aryan Vani. Rule-based demo student over a hand-built doubt bank — a teaching aid, not an exam authority. Nothing leaves your browser.</p>
 </div></main>
+<script src="config.js"></script>
 <script src="logic.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -203,6 +222,101 @@ function showReport(){
   $("againBtn").addEventListener("click",()=>start(state.topicId));
   $("pickBtn").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 }
+// ---- Live AI mode (opt-in; demo default; any failure falls back to demo) ----
+let mode="demo",live=null;
+function setMode(m){mode=m;
+  $("modeDemo").classList.toggle("active",m==="demo");$("modeLive").classList.toggle("active",m==="live");
+  $("modeDemo").setAttribute("aria-pressed",m==="demo");$("modeLive").setAttribute("aria-pressed",m==="live");
+  $("modeNote").textContent=m==="live"
+    ?"Live: pick a topic, the AI student asks dynamic doubts, you type explanations, it detects misconceptions and adapts. Capped + rate-limited server-side."
+    :"Demo is default and always works. Live needs the proxy deployed (README); if it's unavailable you'll fall back to demo.";}
+$("modeDemo").addEventListener("click",()=>setMode("demo"));
+$("modeLive").addEventListener("click",()=>setMode("live"));
+// intercept topic clicks in live mode (capture, before demo handler)
+$("topics").addEventListener("click",e=>{
+  if(mode!=="live")return;
+  const btn=e.target.closest(".topic");if(!btn)return;
+  e.stopPropagation();e.preventDefault();
+  const id=Object.keys(TOPICS)[[...$("topics").children].indexOf(btn)];
+  startLive(id);
+},true);
+async function liveCall(payload){
+  const ep=window.TEACHBACK_LIVE_ENDPOINT;
+  if(!ep)throw new Error("endpoint not configured");
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),15000);
+  try{const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload),signal:ctrl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("live "+r.status));
+    return j;
+  }finally{clearTimeout(t);}
+}
+function liveFallback(msg){
+  $("liveStatus").textContent=msg+" — switching to demo mode for this topic.";
+  setMode("demo");$("liveBox").classList.add("hidden");
+  if(live)start(live.topicId);
+}
+async function startLive(id){
+  const t=TOPICS[id];
+  live={topicId:id,topic:t.title,round:0,stars:0,history:[],
+    sessionId:"sess-"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
+  $("classroom").classList.remove("hidden");$("hint").classList.add("hidden");
+  $("chat").innerHTML="";$("chips").innerHTML="";$("reportSlot").innerHTML="";$("nextBtn").classList.add("hidden");
+  $("avatar").textContent=t.student.name[0];
+  $("studentName").textContent=t.student.name+" · "+t.title+" · LIVE AI";
+  $("studentMeta").textContent="Dynamic doubts · misconception detection · adaptive follow-ups";
+  $("progressBar").style.width="0%";$("stars").textContent="☆☆☆☆☆☆☆☆☆☆ 0/10";
+  $("liveBox").classList.remove("hidden");$("liveStatus").textContent="Waking the student…";
+  $("classroom").scrollIntoView({behavior:"smooth"});
+  try{
+    const j=await liveCall({action:"doubt",topic:t.title,round:0,sessionId:live.sessionId,history:[]});
+    live.round=1;live.history.push({role:"student",content:j.doubt});
+    bubble("student-b",`<span class="name">Doubt 1 of 5 · ${j.concept||""}</span>${j.doubt}`);
+    $("liveStatus").textContent="Your turn — teach it.";
+    $("explainInput").focus();
+  }catch(err){liveFallback("Live unavailable ("+err.message+")");}
+}
+$("liveSubmit").addEventListener("click",async()=>{
+  if(!live||mode!=="live")return;
+  const text=$("explainInput").value.trim();
+  if(!text){$("liveStatus").textContent="Type an explanation first.";return;}
+  $("liveSubmit").disabled=true;$("liveStatus").textContent="Student is thinking…";
+  bubble("teacher-b",text.replace(/</g,"&lt;"));
+  live.history.push({role:"teacher",content:text});
+  try{
+    const j=await liveCall({action:"evaluate",topic:live.topic,round:live.round,
+      sessionId:live.sessionId,history:live.history,explanation:text});
+    live.stars+=(j.stars||0);
+    $("stars").textContent="★".repeat(live.stars)+"☆".repeat(10-live.stars)+` ${live.stars}/10`;
+    $("progressBar").style.width=(live.round/5*100)+"%";
+    const head=j.verdict==="correct"?"★★ Doubt cleared!":j.verdict==="partial"?"★ Half-cleared":"☆ Misconception trap!";
+    const fb=document.createElement("div");
+    fb.className="feedback "+(j.verdict==="correct"?"good":j.verdict==="trap"?"bad":"");
+    fb.innerHTML=`<b>${head}</b><br>“${(j.reaction||"").replace(/</g,"&lt;")}”`+
+      (j.misconception?`<br><span>Misconception spotted: ${String(j.misconception).replace(/</g,"&lt;")}</span>`:"");
+    $("chat").appendChild(fb);fb.scrollIntoView({behavior:"smooth",block:"nearest"});
+    $("explainInput").value="";
+    if(j.report||live.round>=5){
+      const r=j.report||{overall:live.stars*10,coverage:live.stars*10,clarity:live.stars*10,misconceptions:live.stars*10,strong:[],weak:[],summary:""};
+      const bar=(l,v)=>`<div class="rubric"><span>${l}</span><span>${v}/100</span></div><div class="bar"><i class="${v<50?"low":v<75?"mid":""}" style="width:${v}%"></i></div>`;
+      $("reportSlot").innerHTML=`<div class="report"><h3>Report card — ${live.topic} (live AI)</h3>
+        <div class="score">${r.overall}<span style="font-size:1.4rem">/100</span></div>
+        <p><strong>${grade(r.overall)}</strong> · ${"★".repeat(live.stars)}${"☆".repeat(10-live.stars)}</p>
+        ${bar("Coverage",r.coverage)}${bar("Clarity of teaching",r.clarity)}${bar("Misconception-free",r.misconceptions)}
+        <p><strong>Strong:</strong> ${(r.strong||[]).join(", ")||"—"}</p>
+        <p><strong>Revisit:</strong> ${(r.weak||[]).join(", ")||"nothing — full clear"}</p>
+        <p>${(r.summary||"").replace(/</g,"&lt;")}</p>
+        <div class="actions"><button class="btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Pick another topic</button></div></div>`;
+      $("liveBox").classList.add("hidden");$("liveStatus").textContent="";
+      $("reportSlot").scrollIntoView({behavior:"smooth"});
+    }else{
+      live.round++;live.history.push({role:"student",content:j.doubt||""});
+      bubble("student-b",`<span class="name">Doubt ${live.round} of 5 · ${j.concept||""}</span>${(j.doubt||"").replace(/</g,"&lt;")}`);
+      $("liveStatus").textContent="Your turn — teach it.";$("explainInput").focus();
+    }
+  }catch(err){liveFallback("Live unavailable ("+err.message+")");}
+  finally{$("liveSubmit").disabled=false;}
+});
 const ev=runEval();
 $("evalTable").innerHTML=`<table><thead><tr><th>Topic</th><th>Doubts</th><th>All correct</th><th>All partial</th><th>All traps</th><th>Pass</th></tr></thead><tbody>${ev.rows.map(r=>`<tr><td>${r.topic}</td><td>${r.doubts}</td><td>${r.allCorrect}</td><td>${r.allPartial}</td><td>${r.allTrap}</td><td>${r.pass?"✓":"✗"}</td></tr>`).join("")}</tbody></table>`;
 $("evalSummary").textContent=`Bank: ${ev.total} topics, ${ev.totalDoubts} doubts · ${ev.passed}/${ev.total} topics pass coverage + band separation.`;

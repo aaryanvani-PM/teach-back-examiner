@@ -1,0 +1,22 @@
+name = "teach-back-live"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Non-secret config. OPENAI_API_KEY is a SECRET: set with
+#   npx wrangler secret put OPENAI_API_KEY
+# Never put the key in this file or anywhere in git.
+[vars]
+LIVE_ENABLED = "true"          # kill switch: set "false" + redeploy to disable instantly
+MODEL = "gpt-4o-mini"          # cheapest suitable; switch to gpt-6-luna when available on your account
+DAILY_SPEND_USD = "0.25"       # estimated daily cap; then demo fallback
+IP_PER_HOUR = "30"
+SESSION_CALLS = "8"
+MAX_TOKENS = "350"
+ALLOWED_ORIGIN = "https://aaryanvani-pm.github.io"
+
+# Optional but recommended for hard global rate/spend caps across isolates:
+#   npx wrangler kv namespace create RATE_KV
+# then uncomment and paste the id:
+# [[kv_namespaces]]
+# binding = "RATE_KV"
+# id = "PASTE_KV_ID_HERE"
