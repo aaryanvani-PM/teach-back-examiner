@@ -56,3 +56,11 @@ test("first doubt cached per topic (second call free)", async () => {
   const r=await handle(req({...d,sessionId:"sess-cache-456"},"8.8.8.9"),env,f);
   assert.strictEqual(calls,1); assert.strictEqual((await r.json()).cached,true);
 });
+
+test("system prompt: Meera childlike personality, JSON schema intact", () => {
+  assert.match(_test.SYSTEM, /Meera, a curious 12-year-old/);
+  assert.match(_test.SYSTEM, /but why/);
+  assert.match(_test.SYSTEM, /No baby-talk/);
+  assert.match(_test.SYSTEM, /Respond ONLY with JSON/);
+  assert.match(_test.SYSTEM, /"verdict":null\|"correct"\|"partial"\|"trap"/);
+});

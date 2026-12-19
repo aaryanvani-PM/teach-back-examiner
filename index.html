@@ -78,13 +78,55 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;color:var(--ink);back
 th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 .notice{color:var(--chalk-dim);font-size:.95rem;max-width:75ch}
 @media(max-width:640px){.bubble{max-width:94%}.stars{font-size:.92rem;letter-spacing:1px}.class-head{flex-wrap:wrap}.class-head>div:nth-child(2){min-width:0;flex:1}.topic{min-height:0}.report{margin:12px;padding:16px}.chat,.chips{padding-left:12px;padding-right:12px}}
+
+/* ---- Meera: animated child avatar (inline SVG, no external images) ---- */
+.meera-wrap{display:flex;align-items:center;gap:14px}
+.meera{width:92px;height:104px;flex:none;overflow:visible}
+.meera.small{width:64px;height:72px}
+.meera .bob{animation:meera-bob 2.6s ease-in-out infinite;transform-origin:50px 96px}
+.meera .head{transform-origin:50px 42px;transition:transform .35s}
+.meera .eye{transform-origin:center;transform-box:fill-box;animation:meera-blink 4.2s infinite}
+.meera .arm-l{transform-origin:34px 66px;transition:transform .35s}
+.meera .arm-r{transform-origin:66px 66px;transition:transform .35s}
+.meera .mouth-o,.meera .mouth-grin,.meera .brow-worry{opacity:0;transition:opacity .2s}
+.meera .qmark,.meera .stars-pop,.meera .thought{opacity:0;transition:opacity .25s}
+.meera .thought circle{animation:meera-dot 1s ease-in-out infinite}
+.meera .thought circle:nth-child(2){animation-delay:.18s}.meera .thought circle:nth-child(3){animation-delay:.36s}
+@keyframes meera-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes meera-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes meera-bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}65%{transform:translateY(-3px)}}
+@keyframes meera-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes meera-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+@keyframes meera-scratch{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+@keyframes meera-dot{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes meera-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.meera[data-state="thinking"] .head{transform:rotate(-7deg)}
+.meera[data-state="thinking"] .thought{opacity:1}
+.meera[data-state="thinking"] .arm-r{transform:rotate(-38deg);animation:meera-scratch .7s ease-in-out infinite}
+.meera[data-state="curious"] .bob{transform:rotate(-2deg)}
+.meera[data-state="curious"] .head{transform:rotate(5deg)}
+.meera[data-state="curious"] .arm-l{transform:rotate(128deg)}
+.meera[data-state="curious"] .qmark{opacity:1;animation:meera-pop .4s ease-out}
+.meera[data-state="happy"] .bob,.meera[data-state="celebrate"] .bob{animation:meera-bounce .62s ease-in-out infinite}
+.meera[data-state="happy"] .arm-l,.meera[data-state="celebrate"] .arm-l{transform:rotate(140deg)}
+.meera[data-state="happy"] .arm-r,.meera[data-state="celebrate"] .arm-r{transform:rotate(-140deg);animation:meera-wave .55s ease-in-out infinite}
+.meera[data-state="happy"] .mouth-grin,.meera[data-state="celebrate"] .mouth-grin{opacity:1}
+.meera[data-state="happy"] .mouth-smile,.meera[data-state="celebrate"] .mouth-smile{opacity:0}
+.meera[data-state="happy"] .stars-pop,.meera[data-state="celebrate"] .stars-pop{opacity:1;animation:meera-pop .5s ease-out}
+.meera[data-state="confused"] .head{animation:meera-wobble .8s ease-in-out infinite}
+.meera[data-state="confused"] .arm-r{transform:rotate(-118deg);animation:meera-scratch .6s ease-in-out infinite}
+.meera[data-state="confused"] .mouth-o,.meera[data-state="confused"] .brow-worry{opacity:1}
+.meera[data-state="confused"] .mouth-smile{opacity:0}
+.sample .meera-wrap{align-items:flex-start}
+.class-head .meera{width:58px;height:66px;margin:-6px 0}
+@media(max-width:640px){.meera{width:72px;height:82px}.class-head .meera{width:50px;height:57px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="board"><div class="wrap">
 <h1>Clear my doubts.<br>The AI is the <span class="u">confused student</span>.</h1>
-<p class="lede"><strong>What:</strong> Pick a topic — a student immediately asks you doubts in chat. Tap the best answer, earn stars, survive 5 doubts, get a Feynman report card. No typing, no signup.</p>
+<p class="lede"><strong>What:</strong> Pick a topic — Meera, 12, immediately pops up with doubts in chat. Tap the best answer, earn stars, survive 5 doubts, get a Feynman report card. No typing, no signup.</p>
 <p class="why"><strong>Why:</strong> Asking AI to teach hides your gaps. Teaching a confused student exposes them — especially misconception traps. <span class="stamp">DEMO · ZERO API COST</span></p>
 </div></header>
 <main><div class="wrap">
@@ -95,8 +137,33 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
   <span class="modenote" id="modeNote">Demo is default and always works. Live needs the proxy deployed (README); if it's unavailable you'll fall back to demo.</span>
 </div>
 <div class="sample" aria-label="Sample doubt preview">
-  <p class="sample-head">👩‍🏫 Sample doubt · Meera, 12 · Photosynthesis</p>
-  <p class="sample-q">“Wait — plants eat food from the soil through roots, right?”</p>
+  <div class="meera-wrap"><svg class="meera" data-state="curious" id="sampleMeera" viewBox="0 0 100 112" role="img" aria-label="Meera, your animated student">
+<g class="bob">
+ <g class="thought"><circle cx="74" cy="14" r="3.4" fill="#cfe0d2"/><circle cx="83" cy="9" r="4.4" fill="#cfe0d2"/><circle cx="93" cy="5" r="5.4" fill="#cfe0d2"/></g>
+ <text class="qmark" x="80" y="26" font-family="Gaegu,cursive" font-size="24" font-weight="700" fill="#e07a1f">?</text>
+ <g class="stars-pop" fill="#f2b705"><path d="M12 18l2.2 4.6 5 .6-3.7 3.4 1 4.9L12 29l-4.5 2.5 1-4.9L4.8 23.2l5-.6z"/><path d="M88 34l1.8 3.7 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z"/></g>
+ <g class="arm-l"><path d="M36 68 Q22 76 16 88" stroke="#f2c29b" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M36 68 Q29 72 25 78" stroke="#ffb3c7" stroke-width="10" stroke-linecap="round" fill="none"/></g>
+ <g class="arm-r"><path d="M64 68 Q78 76 84 88" stroke="#f2c29b" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M64 68 Q71 72 75 78" stroke="#ffb3c7" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M84 88 l7-9" stroke="#f2b705" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M34 64 Q50 56 66 64 L70 92 Q50 98 30 92 Z" fill="#ffb3c7"/>
+ <path d="M38 92 L36 106 M62 92 L64 106" stroke="#2e6f6a" stroke-width="9" stroke-linecap="round"/>
+ <ellipse cx="34" cy="108" rx="7" ry="3.4" fill="#22301f"/><ellipse cx="66" cy="108" rx="7" ry="3.4" fill="#22301f"/>
+ <g class="head">
+  <circle cx="24" cy="34" r="10" fill="#3a2417"/><circle cx="76" cy="34" r="10" fill="#3a2417"/>
+  <circle cx="24" cy="25" r="4" fill="#ffd94d"/><circle cx="76" cy="25" r="4" fill="#ffd94d"/>
+  <circle cx="50" cy="40" r="25" fill="#f2c29b"/>
+  <path d="M25 40 Q24 14 50 14 Q76 14 75 40 Q66 24 50 25 Q34 24 25 40Z" fill="#3a2417"/>
+  <ellipse class="eye" cx="41" cy="42" rx="3.1" ry="4" fill="#22301f"/>
+  <ellipse class="eye" cx="59" cy="42" rx="3.1" ry="4" fill="#22301f"/>
+  <circle cx="42.2" cy="40.6" r="1" fill="#fff"/><circle cx="60.2" cy="40.6" r="1" fill="#fff"/>
+  <path class="brow-worry" d="M36 34 l9 3 M64 34 l-9 3" stroke="#3a2417" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="34" cy="50" r="4.6" fill="#ff9db1" opacity=".75"/><circle cx="66" cy="50" r="4.6" fill="#ff9db1" opacity=".75"/>
+  <path class="mouth-smile" d="M43 52 Q50 58 57 52" stroke="#8a4b2a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path class="mouth-grin" d="M41 51 Q50 62 59 51 Q50 56 41 51Z" fill="#8a4b2a"/>
+  <ellipse class="mouth-o" cx="50" cy="54" rx="3.6" ry="4.6" fill="#8a4b2a"/>
+ </g>
+</g></svg><div>
+  <p class="sample-head">Sample doubt · Meera, 12 · Photosynthesis</p>
+  <p class="sample-q">“Wait wait — plants eat food from the soil through their roots, right?”</p></div></div>
   <p class="sample-opts"><span>Yes, roots absorb ready-made food</span><span class="sample-good">No — leaves make food; roots absorb water ✓</span><span>Half from soil, half from leaves</span></p>
   <p class="sample-foot">8 topics · 40 doubts · 5 doubts per session · ★★ correct, ★ partial, ☆ misconception trap · Feynman report card at the end</p>
 </div>
@@ -104,8 +171,32 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 
 <section class="classroom hidden" id="classroom" aria-label="Student doubt chat">
   <div class="class-head">
-    <div class="avatar" id="avatar">?</div>
-    <div><b id="studentName">Student</b><small id="studentMeta"></small></div>
+    <svg class="meera" data-state="idle" id="avatar" viewBox="0 0 100 112" role="img" aria-label="Meera, your animated student">
+<g class="bob">
+ <g class="thought"><circle cx="74" cy="14" r="3.4" fill="#cfe0d2"/><circle cx="83" cy="9" r="4.4" fill="#cfe0d2"/><circle cx="93" cy="5" r="5.4" fill="#cfe0d2"/></g>
+ <text class="qmark" x="80" y="26" font-family="Gaegu,cursive" font-size="24" font-weight="700" fill="#e07a1f">?</text>
+ <g class="stars-pop" fill="#f2b705"><path d="M12 18l2.2 4.6 5 .6-3.7 3.4 1 4.9L12 29l-4.5 2.5 1-4.9L4.8 23.2l5-.6z"/><path d="M88 34l1.8 3.7 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z"/></g>
+ <g class="arm-l"><path d="M36 68 Q22 76 16 88" stroke="#f2c29b" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M36 68 Q29 72 25 78" stroke="#ffb3c7" stroke-width="10" stroke-linecap="round" fill="none"/></g>
+ <g class="arm-r"><path d="M64 68 Q78 76 84 88" stroke="#f2c29b" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M64 68 Q71 72 75 78" stroke="#ffb3c7" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M84 88 l7-9" stroke="#f2b705" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M34 64 Q50 56 66 64 L70 92 Q50 98 30 92 Z" fill="#ffb3c7"/>
+ <path d="M38 92 L36 106 M62 92 L64 106" stroke="#2e6f6a" stroke-width="9" stroke-linecap="round"/>
+ <ellipse cx="34" cy="108" rx="7" ry="3.4" fill="#22301f"/><ellipse cx="66" cy="108" rx="7" ry="3.4" fill="#22301f"/>
+ <g class="head">
+  <circle cx="24" cy="34" r="10" fill="#3a2417"/><circle cx="76" cy="34" r="10" fill="#3a2417"/>
+  <circle cx="24" cy="25" r="4" fill="#ffd94d"/><circle cx="76" cy="25" r="4" fill="#ffd94d"/>
+  <circle cx="50" cy="40" r="25" fill="#f2c29b"/>
+  <path d="M25 40 Q24 14 50 14 Q76 14 75 40 Q66 24 50 25 Q34 24 25 40Z" fill="#3a2417"/>
+  <ellipse class="eye" cx="41" cy="42" rx="3.1" ry="4" fill="#22301f"/>
+  <ellipse class="eye" cx="59" cy="42" rx="3.1" ry="4" fill="#22301f"/>
+  <circle cx="42.2" cy="40.6" r="1" fill="#fff"/><circle cx="60.2" cy="40.6" r="1" fill="#fff"/>
+  <path class="brow-worry" d="M36 34 l9 3 M64 34 l-9 3" stroke="#3a2417" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="34" cy="50" r="4.6" fill="#ff9db1" opacity=".75"/><circle cx="66" cy="50" r="4.6" fill="#ff9db1" opacity=".75"/>
+  <path class="mouth-smile" d="M43 52 Q50 58 57 52" stroke="#8a4b2a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path class="mouth-grin" d="M41 51 Q50 62 59 51 Q50 56 41 51Z" fill="#8a4b2a"/>
+  <ellipse class="mouth-o" cx="50" cy="54" rx="3.6" ry="4.6" fill="#8a4b2a"/>
+ </g>
+</g></svg>
+    <div><b id="studentName">Meera, 12</b><small id="studentMeta"></small></div>
     <div class="stars" id="stars" aria-label="Stars earned"></div>
   </div>
   <div class="progress" role="progressbar" aria-label="Doubts answered" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressWrap"><i id="progressBar"></i></div>
@@ -120,7 +211,7 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
   <button class="next hidden" id="nextBtn">Next doubt →</button>
   <div id="reportSlot"></div>
 </section>
-<p class="notice" id="hint">Tap any topic card above. The student asks the first doubt instantly — your only job is tapping the best explanation.</p>
+<p class="notice" id="hint">Tap any topic card above. Meera asks her first doubt instantly — your only job is tapping the best explanation. She reacts to every answer!</p>
 
 <details><summary>Eval — question bank &amp; scoring bands</summary>
 <p>8 topics × 5 doubts = 40 questions. Each doubt has 1 correct, 1 partial, 1 misconception-trap option. Simulated paths: all-correct, all-partial, all-trap must land in separated score bands. Honest scope: measures bank completeness + rubric, not LLM quality.</p>
@@ -142,6 +233,14 @@ Object.entries(TOPICS).forEach(([id,t])=>{
   b.innerHTML=`<b>${t.title}</b><span>${t.tagline}</span><span class="who">${t.student.name} · 5 doubts · tap to start →</span>`;
   b.addEventListener("click",()=>start(id));topicsEl.appendChild(b);
 });
+
+let avatarTimer=null;
+function setAvatar(stateName,holdMs){
+  const a=$("avatar");if(a)a.dataset.state=stateName;
+  const sm=$("sampleMeera");if(sm&&stateName!=="idle")sm.dataset.state=stateName;
+  clearTimeout(avatarTimer);
+  if(holdMs)avatarTimer=setTimeout(()=>{if(a)a.dataset.state="curious";if(sm)sm.dataset.state="curious";},holdMs);
+}
 function bubble(cls,html){const d=document.createElement("div");d.className="bubble "+cls;d.innerHTML=html;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"});return d;}
 function starsText(){const s=state?scoreSession(state):{stars:0,maxStars:10};$("stars").textContent="★".repeat(s.stars)+"☆".repeat(s.maxStars-s.stars)+` ${s.stars}/${s.maxStars}`;$("stars").setAttribute("aria-label",`Stars earned ${s.stars} of ${s.maxStars}`);$("progressWrap").setAttribute("aria-valuenow",state?state.index:0);}
 function start(id){
@@ -149,7 +248,7 @@ function start(id){
   state=startSession(id);const t=TOPICS[id];
   $("classroom").classList.remove("hidden");$("hint").classList.add("hidden");
   $("chat").innerHTML="";$("chips").innerHTML="";$("reportSlot").innerHTML="";$("nextBtn").classList.add("hidden");
-  $("avatar").textContent=t.student.name[0];
+  setAvatar("curious");
   $("studentName").textContent=t.student.name+" · "+t.title;
   $("studentMeta").textContent=t.student.personality;
   $("progressBar").style.width="0%";starsText();
@@ -163,10 +262,11 @@ function askDoubt(seq){
   const t=TOPICS[state.topicId],d=currentDoubt(state);
   if(!d)return showReport();
   $("progressBar").style.width=(state.index/t.doubts.length*100)+"%";
-  const typing=bubble("typing",t.student.name.split(",")[0]+" is thinking…");
+  setAvatar("thinking");
+  const typing=bubble("typing","Meera is thinking… 💭");
   setTimeout(()=>{
     if(seq!==sessionSeq)return;
-    typing.remove();
+    typing.remove();setAvatar("curious");
     bubble("student-b",`<span class="name">Doubt ${state.index+1} of ${t.doubts.length} · ${d.concept}</span>${d.doubt}`);
     const chips=$("chips");chips.innerHTML="";
     const order=d.options.map((o,i)=>i);
@@ -185,8 +285,9 @@ function answer(i,btn){
   btn.classList.add("picked-"+res.option.kind);
   const fb=document.createElement("div");
   fb.className="feedback "+(res.option.kind==="correct"?"good":res.option.kind==="trap"?"bad":"");
-  const head=res.option.kind==="correct"?"★★ Doubt cleared!":res.option.kind==="partial"?"★ Half-cleared":"☆ Misconception trap!";
-  fb.innerHTML=`<b>${head}</b><br>“${res.reaction}”<br><span>${res.explain}</span>`;
+  setAvatar(res.option.kind==="correct"?"happy":"confused",2600);
+  const head=res.option.kind==="correct"?"★★ Yay! Doubt cleared!":res.option.kind==="partial"?"★ Half-cleared, teacher":"☆ Oops — misconception trap!";
+  fb.innerHTML=`<b>${head}</b><br>“${res.reaction}”<br><span><strong>Teacher note:</strong> ${res.explain}</span>`;
   $("chat").appendChild(fb);fb.scrollIntoView({behavior:"smooth",block:"nearest"});
   starsText();$("progressBar").style.width=(state.index/TOPICS[state.topicId].doubts.length*100)+"%";
   const nb=$("nextBtn");nb.textContent=state.done?"See my report card →":"Next doubt →";nb.classList.remove("hidden");nb.focus();
@@ -199,7 +300,8 @@ $("nextBtn").addEventListener("click",()=>{
 function showReport(){
   if(reportShown)return;reportShown=true;
   const t=TOPICS[state.topicId],r=scoreSession(state),s=r.scores;
-  bubble("student-b",`<span class="name">${t.student.name}</span>${s.overall>=70?"Okay teacher, I actually get it now.":"Hmm, I still have shaky spots — check my report card."}`);
+  setAvatar(s.overall>=70?"celebrate":"confused");
+  bubble("student-b",`<span class="name">${t.student.name}</span>${s.overall>=70?"Yayyy teacher, I actually get it now! 🎉":"Hmm, some spots still feel wobbly — check my report card, please?"}`);
   const bar=(l,v)=>`<div class="rubric"><span>${l}</span><span>${v}/100</span></div><div class="bar"><i class="${v<50?"low":v<75?"mid":""}" style="width:${v}%"></i></div>`;
   $("reportSlot").innerHTML=`<div class="report">
     <h3>Report card — ${t.title}</h3>
@@ -251,7 +353,7 @@ async function liveCall(payload){
     return j;
   }finally{clearTimeout(t);}
 }
-function liveFallback(msg){
+function liveFallback(msg){setAvatar("confused",1800);
   $("liveStatus").textContent=msg+" — switching to demo mode for this topic.";
   setMode("demo");$("liveBox").classList.add("hidden");
   if(live)start(live.topicId);
@@ -262,17 +364,17 @@ async function startLive(id){
     sessionId:"sess-"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
   $("classroom").classList.remove("hidden");$("hint").classList.add("hidden");
   $("chat").innerHTML="";$("chips").innerHTML="";$("reportSlot").innerHTML="";$("nextBtn").classList.add("hidden");
-  $("avatar").textContent=t.student.name[0];
+  setAvatar("thinking");
   $("studentName").textContent=t.student.name+" · "+t.title+" · LIVE AI";
   $("studentMeta").textContent="Dynamic doubts · misconception detection · adaptive follow-ups";
   $("progressBar").style.width="0%";$("stars").textContent="☆☆☆☆☆☆☆☆☆☆ 0/10";
-  $("liveBox").classList.remove("hidden");$("liveStatus").textContent="Waking the student…";
+  $("liveBox").classList.remove("hidden");$("liveStatus").textContent="Waking Meera up… 💭";
   $("classroom").scrollIntoView({behavior:"smooth"});
   try{
     const j=await liveCall({action:"doubt",topic:t.title,round:0,sessionId:live.sessionId,history:[]});
-    live.round=1;live.history.push({role:"student",content:j.doubt});
+    live.round=1;setAvatar("curious");live.history.push({role:"student",content:j.doubt});
     bubble("student-b",`<span class="name">Doubt 1 of 5 · ${j.concept||""}</span>${j.doubt}`);
-    $("liveStatus").textContent="Your turn — teach it.";
+    $("liveStatus").textContent="Your turn, teacher — teach Meera!";
     $("explainInput").focus();
   }catch(err){liveFallback("Live unavailable ("+err.message+")");}
 }
@@ -280,7 +382,7 @@ $("liveSubmit").addEventListener("click",async()=>{
   if(!live||mode!=="live")return;
   const text=$("explainInput").value.trim();
   if(!text){$("liveStatus").textContent="Type an explanation first.";return;}
-  $("liveSubmit").disabled=true;$("liveStatus").textContent="Student is thinking…";
+  $("liveSubmit").disabled=true;setAvatar("thinking");$("liveStatus").textContent="Meera is thinking… 💭";
   bubble("teacher-b",text.replace(/</g,"&lt;"));
   live.history.push({role:"teacher",content:text});
   try{
@@ -289,14 +391,15 @@ $("liveSubmit").addEventListener("click",async()=>{
     live.stars+=(j.stars||0);
     $("stars").textContent="★".repeat(live.stars)+"☆".repeat(10-live.stars)+` ${live.stars}/10`;
     $("progressBar").style.width=(live.round/5*100)+"%";
-    const head=j.verdict==="correct"?"★★ Doubt cleared!":j.verdict==="partial"?"★ Half-cleared":"☆ Misconception trap!";
+    setAvatar(j.verdict==="correct"?"happy":"confused",2600);
+    const head=j.verdict==="correct"?"★★ Yay! Doubt cleared!":j.verdict==="partial"?"★ Half-cleared, teacher":"☆ Oops — misconception trap!";
     const fb=document.createElement("div");
     fb.className="feedback "+(j.verdict==="correct"?"good":j.verdict==="trap"?"bad":"");
     fb.innerHTML=`<b>${head}</b><br>“${(j.reaction||"").replace(/</g,"&lt;")}”`+
       (j.misconception?`<br><span>Misconception spotted: ${String(j.misconception).replace(/</g,"&lt;")}</span>`:"");
     $("chat").appendChild(fb);fb.scrollIntoView({behavior:"smooth",block:"nearest"});
     $("explainInput").value="";
-    if(j.report||live.round>=5){
+    if(j.report||live.round>=5){setAvatar((j.report&&j.report.overall>=70)?"celebrate":"confused");
       const r=j.report||{overall:live.stars*10,coverage:live.stars*10,clarity:live.stars*10,misconceptions:live.stars*10,strong:[],weak:[],summary:""};
       const bar=(l,v)=>`<div class="rubric"><span>${l}</span><span>${v}/100</span></div><div class="bar"><i class="${v<50?"low":v<75?"mid":""}" style="width:${v}%"></i></div>`;
       $("reportSlot").innerHTML=`<div class="report"><h3>Report card — ${live.topic} (live AI)</h3>
@@ -310,9 +413,9 @@ $("liveSubmit").addEventListener("click",async()=>{
       $("liveBox").classList.add("hidden");$("liveStatus").textContent="";
       $("reportSlot").scrollIntoView({behavior:"smooth"});
     }else{
-      live.round++;live.history.push({role:"student",content:j.doubt||""});
+      live.round++;setAvatar("curious");live.history.push({role:"student",content:j.doubt||""});
       bubble("student-b",`<span class="name">Doubt ${live.round} of 5 · ${j.concept||""}</span>${(j.doubt||"").replace(/</g,"&lt;")}`);
-      $("liveStatus").textContent="Your turn — teach it.";$("explainInput").focus();
+      $("liveStatus").textContent="Your turn, teacher — teach Meera!";$("explainInput").focus();
     }
   }catch(err){liveFallback("Live unavailable ("+err.message+")");}
   finally{$("liveSubmit").disabled=false;}

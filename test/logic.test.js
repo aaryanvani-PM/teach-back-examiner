@@ -85,3 +85,32 @@ test("browser load: logic.js + inline destructure do not collide (19 Dec 2026 bu
     "const {TOPICS,startSession,currentDoubt,answerDoubt,scoreSession,grade,runEval}=window.TeachBack; Object.keys(TOPICS).length", ctx);
   assert.strictEqual(n, 8);
 });
+
+test("Meera persona consistent + childlike voice across all topics", () => {
+  for (const t of Object.values(TOPICS)) {
+    assert.strictEqual(t.student.name, "Meera, 12");
+    assert.match(t.intro, /Meera/);
+    assert.match(t.intro, /teacher/i);
+  }
+  const doubts = Object.values(TOPICS).flatMap(t => t.doubts.map(d => d.doubt)).join(" ");
+  const childlike = (doubts.match(/Wait|Hmm|teacher|why|HOW|na\?|poof|bonk|piggy|Okay|Quick|Easy fix|really|sooo|fishy|tiny|giant|mood/gi) || []).length;
+  assert.ok(childlike >= 12, "childlike markers: " + childlike);
+  const reactions = Object.values(TOPICS).flatMap(t => t.doubts.flatMap(d => d.options.map(o => o.reaction))).join(" ");
+  assert.match(reactions, /Yay|Ooh/);
+  assert.match(reactions, /doesn't fit|think again/);
+});
+
+test("animated Meera avatar in sample + classroom, all states wired", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.strictEqual((html.match(/<svg class="meera"/g) || []).length, 2);
+  assert.match(html, /id="sampleMeera"/);
+  assert.match(html, /id="avatar"/);
+  assert.match(html, /@keyframes meera-blink/);
+  assert.match(html, /prefers-reduced-motion/);
+  for (const st of ["idle","thinking","curious","happy","confused","celebrate"])
+    assert.ok(html.includes(`data-state="${st}"`) || html.includes(`"${st}"`), st);
+  assert.match(html, /function setAvatar/);
+  assert.match(html, /setAvatar\(res\.option\.kind==="correct"\?"happy":"confused"/);
+  assert.ok(!/<img[^>]+meera/i.test(html), "avatar must not be a static image");
+});

@@ -1,6 +1,6 @@
 # Teach-Back Examiner — clear the student's doubts
 
-Pick a topic. A confused student immediately asks you doubts in chat.
+Pick a topic. Meera, 12 — an animated, curious child student — immediately asks you doubts in chat.
 Tap the best answer, earn stars, survive 5 doubts, get a Feynman
 report card. No typing, no signup, one tap to start.
 
@@ -24,7 +24,7 @@ AI thinking (misconception bank, scoring rubric, eval), honest limits.
    Interest, How UPI Works, Why the Sky Is Blue, Inflation, Gravity,
    How Vaccines Work, How the Internet Works.
 2. **Student asks a doubt** in a chat bubble — each topic has its own
-   student (Meera, Arjun, Kabir, Sana, Rohan, Ira, Dev, Anaya) with a
+   student — Meera, 12, one consistent curious child persona across all topics, with an animated inline-SVG avatar (blinks; thinking/curious/happy/confused/celebrating states, reduced-motion respected) and a
    personality. 5 doubts per topic, 40 total.
 3. **Tap an answer chip.** Every doubt has 1 correct, 1 partial, and
    1 misconception-trap option. Student reacts, explanation shown,
