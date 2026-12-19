@@ -129,3 +129,28 @@ test("Meera polish: sample above modebar, feedback+report avatar, distinct confu
   assert.match(html, /@keyframes meera-scratch\{0%,100%\{transform:rotate\(-118deg\)\}/, "scratch keeps hand at head");
   assert.ok(!/DEMO · ZERO API COST|zero api cost/i.test(html), "badge removed");
 });
+
+test("custom Live topics UI + positioning + cache-proof endpoint", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /Teach Meera anything/);
+  assert.match(html, /doubts that expose your gaps|asks the <span class="u">doubts<\/span>/);
+  assert.match(html, /Demo · 8 topics · tap answers/);
+  assert.match(html, /Live · any topic · type your teaching/);
+  assert.match(html, /id="customTopicForm"/);
+  assert.match(html, /id="customTopicInput" maxlength="60"/);
+  assert.match(html, /Teach Meera anything…/);
+  for (const t of ["Black Holes","Stock Market","French Revolution","How AI Learns","Cricket LBW Rule","Volcanoes"])
+    assert.ok(html.includes(t), t);
+  assert.match(html, /Custom topics need Live mode/);
+  assert.match(html, /Switch to Live/);
+  assert.match(html, /function tryCustomTopic/);
+  assert.match(html, /startLive\(null,check\.topic\)/);
+  // Cache-proof: versioned config + inline public endpoint fallback.
+  assert.match(html, /config\.js\?v=20261219-live-topics/);
+  assert.match(html, /window\.TEACHBACK_LIVE_ENDPOINT\|\|"https:\/\/teach-back-live\.aaryanvani\.workers\.dev"/);
+  // Fallback reason stays visible in a persistent notice.
+  assert.match(html, /id="liveNotice"/);
+  assert.match(html, /notice\.textContent="⚠️ "\+reason/);
+  assert.ok(!/zero cost|zero api cost|proxy deployed \(README\)/i.test(html));
+});

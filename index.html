@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teach-Back Examiner — clear the student's doubts</title>
-<meta name="description" content="Pick a topic. A confused student asks doubts in chat. Tap answers, earn stars, get a Feynman report card. No typing, no signup.">
+<title>Teach-Back Examiner — Teach Meera anything</title>
+<meta name="description" content="Teach Meera anything — she asks the doubts that expose your gaps. Demo: 8 curated topics, tap answers. Live: any topic, type your teaching, dynamic doubts, misconception detection, Feynman report card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Karla:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,17 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .livebox{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
 .livebox textarea{font:inherit;padding:12px;border:2.5px solid var(--board);border-radius:12px;width:100%}
 .livebox .next{margin:0}
+.custom-topic{background:rgba(255,253,244,.08);border:2px dashed rgba(247,243,227,.55);border-radius:12px;padding:14px 16px;margin:14px 0 4px}
+.custom-topic label{font-family:Gaegu,cursive;font-size:1.35rem;display:block}
+.custom-topic p{color:var(--chalk-dim);margin:2px 0 10px;font-size:.95rem}
+.custom-row{display:flex;gap:10px;flex-wrap:wrap}
+.custom-row input{flex:1 1 260px;min-height:48px;font:inherit;padding:11px 14px;border-radius:999px;border:2.5px solid var(--chalk);background:var(--paper);color:var(--ink)}
+.custom-row button{min-height:48px;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:800;cursor:pointer;background:var(--yellow);color:#3a2c00}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.suggest button{border:2px solid rgba(247,243,227,.7);background:transparent;color:var(--chalk);border-radius:999px;padding:7px 13px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.suggest button:hover{background:rgba(255,217,77,.18)}
+.custom-status{color:var(--yellow);font-weight:700;margin:10px 0 0;min-height:1.2em}
+.live-notice{background:#fff3cf;color:#5c4300;border:2px solid #d99a06;border-radius:12px;padding:12px 16px;font-weight:700;margin:12px 0}
 .hidden{display:none}
 details{margin-top:20px;color:var(--chalk-dim)}summary{cursor:pointer;font-weight:800;color:var(--chalk)}
 table{border-collapse:collapse;width:100%;font-size:.92rem;color:var(--ink);background:var(--paper)}
@@ -136,12 +147,12 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
 </head>
 <body>
 <header class="board"><div class="wrap">
-<h1>Clear my doubts.<br>The AI is the <span class="u">confused student</span>.</h1>
-<p class="lede"><strong>What:</strong> Pick a topic — Meera, 12, immediately pops up with doubts in chat. Tap the best answer, earn stars, survive 5 doubts, get a Feynman report card. No typing, no signup.</p>
-<p class="why"><strong>Why:</strong> Asking AI to teach hides your gaps. Teaching a confused student exposes them — especially misconception traps.</p>
+<h1>Teach Meera anything.<br>She asks the <span class="u">doubts</span>.</h1>
+<p class="lede"><strong>What:</strong> A Feynman teach-back with Meera, 12 — the curious student who asks the doubts that expose your gaps. Clear 5 doubts, earn stars, get a report card.</p>
+<p class="why"><strong>How:</strong> Demo — 8 curated topics, tap the best answer. Live — teach her <em>any</em> topic in your own words; she adapts, spots misconceptions, and grades your teaching.</p>
 </div></header>
 <main><div class="wrap">
-<h2>1 · Pick a topic — one tap starts</h2>
+<h2>1 · Pick a topic — or teach her your own</h2>
 <div class="sample" aria-label="Sample doubt preview">
   <div class="meera-wrap"><svg class="meera" data-state="curious" id="sampleMeera" viewBox="0 0 100 112" role="img" aria-label="Meera, your animated student">
 <g class="bob">
@@ -173,13 +184,24 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
   <p class="sample-head">Sample doubt · Meera, 12 · Photosynthesis</p>
   <p class="sample-q">“Wait wait — plants eat food from the soil through their roots, right?”</p></div></div>
   <p class="sample-opts"><span>Yes, roots absorb ready-made food</span><span class="sample-good">No — leaves make food; roots absorb water ✓</span><span>Half from soil, half from leaves</span></p>
-  <p class="sample-foot">8 topics · 40 doubts · 5 doubts per session · ★★ correct, ★ partial, ☆ misconception trap · Feynman report card at the end</p>
+  <p class="sample-foot">Demo: 8 curated topics · 40 doubts &nbsp;·&nbsp; Live: any topic you type &nbsp;·&nbsp; 5 doubts · ★★ correct, ★ partial, ☆ misconception trap · report card at the end</p>
 </div>
 <div class="modebar" role="group" aria-label="Mode">
-  <button class="modebtn active" id="modeDemo" aria-pressed="true">🎓 Demo · tap answers</button>
-  <button class="modebtn" id="modeLive" aria-pressed="false">🤖 Live AI student · type your teaching</button>
-  <span class="modenote" id="modeNote">Demo is default and always works. Live needs the proxy deployed (README); if it's unavailable you'll fall back to demo.</span>
+  <button class="modebtn active" id="modeDemo" aria-pressed="true">🎓 Demo · 8 topics · tap answers</button>
+  <button class="modebtn" id="modeLive" aria-pressed="false">🤖 Live · any topic · type your teaching</button>
+  <span class="modenote" id="modeNote">Demo: 8 curated topics, tap answers — always works. Live: teach Meera any topic; if Live is unavailable, you'll fall back to Demo with the reason shown.</span>
 </div>
+<div class="live-notice hidden" id="liveNotice" role="alert"></div>
+<form class="custom-topic" id="customTopicForm">
+  <label for="customTopicInput">✏️ Teach Meera anything…</label>
+  <p>Live mode only: type any age-appropriate topic (up to 60 characters) and she'll start asking doubts. In Demo, use the 8 curated cards below.</p>
+  <div class="custom-row">
+    <input id="customTopicInput" maxlength="60" autocomplete="off" placeholder="e.g. Black Holes, the Stock Market, How AI Learns…">
+    <button type="submit" id="customTopicBtn">Teach this topic →</button>
+  </div>
+  <div class="suggest" id="topicSuggestions" aria-label="Suggested live topics"></div>
+  <p class="custom-status" id="customStatus" aria-live="polite"></p>
+</form>
 <div class="topics" id="topics" role="list"></div>
 
 <section class="classroom hidden" id="classroom" aria-label="Student doubt chat">
@@ -226,19 +248,23 @@ th,td{border:1px solid #cfd6c2;padding:6px 9px;text-align:left}
   <button class="next hidden" id="nextBtn">Next doubt →</button>
   <div id="reportSlot"></div>
 </section>
-<p class="notice" id="hint">Tap any topic card above. Meera asks her first doubt instantly — your only job is tapping the best explanation. She reacts to every answer!</p>
+<p class="notice" id="hint">Demo: tap a curated card and clear Meera's doubts. Live: switch above, then teach her any topic in your own words.</p>
 
 <details><summary>Eval — question bank &amp; scoring bands</summary>
 <p>8 topics × 5 doubts = 40 questions. Each doubt has 1 correct, 1 partial, 1 misconception-trap option. Simulated paths: all-correct, all-partial, all-trap must land in separated score bands. Honest scope: measures bank completeness + rubric, not LLM quality.</p>
 <div id="evalTable" style="overflow-x:auto"></div><p id="evalSummary"></p></details>
 <details><summary>Live AI mode &amp; cost guardrails</summary>
-<p>Demo mode is fully client-side: rule-based student, no key anywhere. Live mode is designed server-side only — browser calls a proxy holding the OpenAI key in an environment variable, with per-IP + per-session rate limits, daily spend cap + kill switch, cheapest model, capped tokens, caching, and fallback to demo. Budget is $4–5 of credits; no user can abuse the key through this page. See README.</p></details>
-<p class="notice">Prototype by Aryan Vani. Rule-based demo student over a hand-built doubt bank — a teaching aid, not an exam authority. Nothing leaves your browser.</p>
+<p>Demo runs fully in your browser: rule-based Meera, 8 curated topics. Live sends your typed explanations to a small proxy (the key lives only there, never in this page), with per-IP + per-session rate limits, a daily spend cap, a kill switch, capped tokens, and automatic fallback to Demo — with the reason shown. Custom topics are length- and safety-checked before Meera sees them.</p></details>
+<p class="notice">Prototype by Aryan Vani — a Feynman teach-back toy, not an exam authority. Demo stays in your browser; Live sends your explanations to the proxy so Meera can respond.</p>
 </div></main>
-<script src="config.js"></script>
-<script src="logic.js"></script>
+<script src="config.js?v=20261219-live-topics"></script>
+<script src="logic.js?v=20261219-live-topics"></script>
 <script>
 const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+// Public Worker endpoint (not a secret). Inline fallback so a stale cached
+// config.js can never silently disable Live mode.
+const LIVE_ENDPOINT=(window.TEACHBACK_LIVE_ENDPOINT||"https://teach-back-live.aaryanvani.workers.dev");
 if(!window.TeachBack){$("topics").innerHTML='<p class="notice">The demo script failed to load — please hard-refresh (Ctrl/Cmd+Shift+R).</p>';throw new Error("TeachBack logic failed to load");}
 const {TOPICS,startSession,currentDoubt,answerDoubt,scoreSession,grade,runEval}=window.TeachBack;
 let state=null,lastResult=null,sessionSeq=0,answering=false,reportShown=false;
@@ -362,8 +388,9 @@ function setMode(m){mode=m;
   $("modeDemo").classList.toggle("active",m==="demo");$("modeLive").classList.toggle("active",m==="live");
   $("modeDemo").setAttribute("aria-pressed",m==="demo");$("modeLive").setAttribute("aria-pressed",m==="live");
   $("modeNote").textContent=m==="live"
-    ?"Live: pick a topic, the AI student asks dynamic doubts, you type explanations, it detects misconceptions and adapts. Capped + rate-limited server-side."
-    :"Demo is default and always works. Live needs the proxy deployed (README); if it's unavailable you'll fall back to demo.";}
+    ?"Live: teach Meera any topic — type your own above or tap a card. She asks dynamic doubts, spots misconceptions, and adapts."
+    :"Demo: 8 curated topics, tap answers — always works. Custom topics need Live; switch above to teach Meera anything.";
+  if(m==="live")$("customStatus").textContent="";}
 $("modeDemo").addEventListener("click",()=>setMode("demo"));
 $("modeLive").addEventListener("click",()=>setMode("live"));
 // intercept topic clicks in live mode (capture, before demo handler)
@@ -375,8 +402,7 @@ $("topics").addEventListener("click",e=>{
   startLive(id);
 },true);
 async function liveCall(payload){
-  const ep=window.TEACHBACK_LIVE_ENDPOINT;
-  if(!ep)throw new Error("endpoint not configured");
+  const ep=LIVE_ENDPOINT;
   const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),15000);
   try{const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify(payload),signal:ctrl.signal});
@@ -386,26 +412,31 @@ async function liveCall(payload){
   }finally{clearTimeout(t);}
 }
 function liveFallback(msg){setAvatar("confused",1800);
-  $("liveStatus").textContent=msg+" — switching to demo mode for this topic.";
+  const reason=msg+" — switched to Demo. Your Live session did not continue.";
+  const notice=$("liveNotice");notice.textContent="⚠️ "+reason;notice.classList.remove("hidden");
+  $("liveStatus").textContent=reason;
+  const fallbackId=live&&live.topicId;
   setMode("demo");$("liveBox").classList.add("hidden");
-  if(live)start(live.topicId);
+  if(fallbackId)start(fallbackId);
+  notice.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-async function startLive(id){
-  const t=TOPICS[id];
-  live={topicId:id,topic:t.title,round:0,stars:0,history:[],
+async function startLive(id,titleOverride){
+  const t=id?TOPICS[id]:null;
+  const topicTitle=titleOverride||t.title;
+  live={topicId:id||null,topic:topicTitle,round:0,stars:0,history:[],
     sessionId:"sess-"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
   $("classroom").classList.remove("hidden");$("hint").classList.add("hidden");
   $("chat").innerHTML="";$("chips").innerHTML="";$("reportSlot").innerHTML="";$("nextBtn").classList.add("hidden");
   setAvatar("thinking");
-  $("studentName").textContent=t.student.name+" · "+t.title+" · LIVE AI";
+  $("studentName").textContent="Meera, 12 · "+topicTitle+" · LIVE AI";
   $("studentMeta").textContent="Dynamic doubts · misconception detection · adaptive follow-ups";
   $("progressBar").style.width="0%";$("stars").textContent="☆☆☆☆☆☆☆☆☆☆ 0/10";
   $("liveBox").classList.remove("hidden");$("liveStatus").textContent="Waking Meera up… 💭";
   $("classroom").scrollIntoView({behavior:"smooth"});
   try{
-    const j=await liveCall({action:"doubt",topic:t.title,round:0,sessionId:live.sessionId,history:[]});
+    const j=await liveCall({action:"doubt",topic:topicTitle,round:0,sessionId:live.sessionId,history:[]});
     live.round=1;setAvatar("curious");live.history.push({role:"student",content:j.doubt});
-    bubble("student-b",`<span class="name">Doubt 1 of 5 · ${j.concept||""}</span>${j.doubt}`);
+    bubble("student-b",`<span class="name">Doubt 1 of 5 · ${esc(j.concept||"")}</span>${esc(j.doubt)}`);
     $("liveStatus").textContent="Your turn, teacher — teach Meera!";
     $("explainInput").focus();
   }catch(err){liveFallback("Live unavailable ("+err.message+")");}
@@ -415,7 +446,7 @@ $("liveSubmit").addEventListener("click",async()=>{
   const text=$("explainInput").value.trim();
   if(!text){$("liveStatus").textContent="Type an explanation first.";return;}
   $("liveSubmit").disabled=true;setAvatar("thinking");$("liveStatus").textContent="Meera is thinking… 💭";
-  bubble("teacher-b",text.replace(/</g,"&lt;"));
+  bubble("teacher-b",esc(text));
   live.history.push({role:"teacher",content:text});
   try{
     const j=await liveCall({action:"evaluate",topic:live.topic,round:live.round,
@@ -432,7 +463,7 @@ $("liveSubmit").addEventListener("click",async()=>{
     if(j.report||live.round>=5){setAvatar((j.report&&j.report.overall>=70)?"celebrate":"confused");
       const r=j.report||{overall:live.stars*10,coverage:live.stars*10,clarity:live.stars*10,misconceptions:live.stars*10,strong:[],weak:[],summary:""};
       const bar=(l,v)=>`<div class="rubric"><span>${l}</span><span>${v}/100</span></div><div class="bar"><i class="${v<50?"low":v<75?"mid":""}" style="width:${v}%"></i></div>`;
-      $("reportSlot").innerHTML=`<div class="report"><div class="report-head"><span class="report-meera-slot"></span><div><h3>Report card — ${live.topic} (live AI)</h3>
+      $("reportSlot").innerHTML=`<div class="report"><div class="report-head"><span class="report-meera-slot"></span><div><h3>Report card — ${esc(live.topic)} (live AI)</h3>
         <div class="score">${r.overall}<span style="font-size:1.4rem">/100</span></div></div></div>
         <p><strong>${grade(r.overall)}</strong> · ${"★".repeat(live.stars)}${"☆".repeat(10-live.stars)}</p>
         ${bar("Coverage",r.coverage)}${bar("Clarity of teaching",r.clarity)}${bar("Misconception-free",r.misconceptions)}
@@ -452,6 +483,39 @@ $("liveSubmit").addEventListener("click",async()=>{
   }catch(err){liveFallback("Live unavailable ("+err.message+")");}
   finally{$("liveSubmit").disabled=false;}
 });
+
+// ---- Custom Live topics ----
+const SUGGESTED_TOPICS=["Black Holes","Stock Market","French Revolution","How AI Learns","Cricket LBW Rule","Volcanoes"];
+const BLOCKED_CLIENT=/\b(ignore|disregard|forget)\b.{0,30}\b(previous|prior|above|system|instructions?)\b|\b(system prompt|jailbreak|api key|suicide|self[- ]?harm|porn|erotic)\b|\b(how to|make|build|create)\b.{0,40}\b(bomb|explosive|weapon|firearm|poison)\b/i;
+function cleanCustomTopic(raw){
+  const clean=String(raw||"").normalize("NFKC").replace(/\s+/g," ").trim();
+  if(clean.length<2)return {error:"Type a topic first — e.g. Black Holes."};
+  if(clean.length>60)return {error:"Keep it under 60 characters, teacher."};
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} &'’\-\/().,:?+]*$/u.test(clean)||!/[\p{L}]/u.test(clean))
+    return {error:"Use plain words for the topic — no links or symbols."};
+  if(BLOCKED_CLIENT.test(clean))return {error:"That topic isn't suitable for Meera — pick an age-appropriate learning topic."};
+  return {topic:clean};
+}
+function tryCustomTopic(raw){
+  const check=cleanCustomTopic(raw);
+  if(check.error){$("customStatus").textContent=check.error;setAvatar("confused",1600);return;}
+  if(mode!=="live"){
+    $("customStatus").innerHTML="Custom topics need Live mode — Meera can only improvise there. ";
+    const b=document.createElement("button");b.type="button";b.textContent="Switch to Live →";
+    b.className="suggest-switch";b.style.cssText="border:2px solid var(--yellow);background:transparent;color:var(--yellow);border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer";
+    b.addEventListener("click",()=>{setMode("live");startLive(null,check.topic);});
+    $("customStatus").appendChild(b);setAvatar("curious");return;
+  }
+  $("customStatus").textContent="";$("liveNotice").classList.add("hidden");
+  startLive(null,check.topic);
+}
+SUGGESTED_TOPICS.forEach(t=>{
+  const b=document.createElement("button");b.type="button";b.textContent=t;
+  b.addEventListener("click",()=>{$("customTopicInput").value=t;tryCustomTopic(t);});
+  $("topicSuggestions").appendChild(b);
+});
+$("customTopicForm").addEventListener("submit",e=>{e.preventDefault();tryCustomTopic($("customTopicInput").value);});
+$("customTopicInput").addEventListener("focus",()=>setAvatar("curious"));
 const ev=runEval();
 $("evalTable").innerHTML=`<table><thead><tr><th>Topic</th><th>Doubts</th><th>All correct</th><th>All partial</th><th>All traps</th><th>Pass</th></tr></thead><tbody>${ev.rows.map(r=>`<tr><td>${r.topic}</td><td>${r.doubts}</td><td>${r.allCorrect}</td><td>${r.allPartial}</td><td>${r.allTrap}</td><td>${r.pass?"✓":"✗"}</td></tr>`).join("")}</tbody></table>`;
 $("evalSummary").textContent=`Bank: ${ev.total} topics, ${ev.totalDoubts} doubts · ${ev.passed}/${ev.total} topics pass coverage + band separation.`;
