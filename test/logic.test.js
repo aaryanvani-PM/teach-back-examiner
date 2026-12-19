@@ -114,3 +114,18 @@ test("animated Meera avatar in sample + classroom, all states wired", () => {
   assert.match(html, /setAvatar\(res\.option\.kind==="correct"\?"happy":"confused"/);
   assert.ok(!/<img[^>]+meera/i.test(html), "avatar must not be a static image");
 });
+
+test("Meera polish: sample above modebar, feedback+report avatar, distinct confused face", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(html.indexOf('class="sample"') < html.indexOf('class="modebar"'), "sample/Meera above modebar for short viewports");
+  assert.match(html, /function cloneMeera/);
+  assert.match(html, /function feedbackWithMeera/);
+  assert.match(html, /feedback-meera/);
+  assert.match(html, /report-meera/);
+  assert.match(html, /eye-confused/);
+  assert.match(html, /@keyframes meera-sweat/);
+  assert.match(html, /@keyframes meera-wave\{0%,100%\{transform:rotate\(-140deg\)\}/, "wave keeps raised arm");
+  assert.match(html, /@keyframes meera-scratch\{0%,100%\{transform:rotate\(-118deg\)\}/, "scratch keeps hand at head");
+  assert.ok(!/DEMO · ZERO API COST|zero api cost/i.test(html), "badge removed");
+});
